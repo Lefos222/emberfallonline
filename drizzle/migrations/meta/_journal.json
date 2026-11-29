@@ -407,6 +407,13 @@
       "when": 1794929741082,
       "tag": "0057_verified_payment_delivery",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1795965791805,
+      "tag": "0058_cap_spire_gear_level",
+      "breakpoints": true
     }
   ]
 }

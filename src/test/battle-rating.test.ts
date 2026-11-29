@@ -6,7 +6,6 @@ import {
   UPGRADE_BR_BOOST,
   battleRating,
   foeRating,
-  veteranFx,
   heroStats,
   makeItem,
   newHero,
@@ -110,13 +109,11 @@ describe("trained upgrades are worth a percent more", () => {
     const h = newHero("Runed", "warrior");
     h.level = 60;
     const plain = heroStats(h).patk;
-    const rune = RUNES.find((r) => r.stat === "atkPct")!;
+    const rune = RUNES.find((r) => r.stat === "atkPct");
+    if (!rune) throw new Error("Missing attack rune");
     h.runes = { [rune.id]: 10 };
     const printed = rune.per * 10;
-    // The veteran curve already adds its own percentage, so the rune's 101% share is measured
-    // against the rest of the hero's multiplier rather than against an empty one.
-    const veteran = veteranFx(h);
-    const expected = plain * (1 + (printed * UPGRADE_BR_BOOST) / (100 + veteran.atkPct));
+    const expected = plain * (1 + (printed * UPGRADE_BR_BOOST) / 100);
     expect(heroStats(h).patk).toBeGreaterThanOrEqual(Math.floor(expected) - 1);
     expect(heroStats(h).patk).toBeLessThanOrEqual(Math.ceil(expected) + 1);
   });
@@ -125,11 +122,11 @@ describe("trained upgrades are worth a percent more", () => {
     const h = newHero("Trained", "warrior");
     h.level = 60;
     const plain = heroStats(h).hp;
-    const train = STAT_TRAININGS.find((d) => d.stat === "hpPct")!;
+    const train = STAT_TRAININGS.find((d) => d.stat === "hpPct");
+    if (!train) throw new Error("Missing health training");
     h.statTrains = { [train.id]: 5 };
     const printed = train.per * 5;
-    const veteran = veteranFx(h);
-    const expected = plain * (1 + (printed * UPGRADE_BR_BOOST) / (100 + veteran.hpPct));
+    const expected = plain * (1 + (printed * UPGRADE_BR_BOOST) / 100);
     expect(heroStats(h).hp).toBeGreaterThanOrEqual(Math.floor(expected) - 2);
     expect(heroStats(h).hp).toBeLessThanOrEqual(Math.ceil(expected) + 2);
   });

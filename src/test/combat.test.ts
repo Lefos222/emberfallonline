@@ -23,11 +23,11 @@ describe("turn-based combat", () => {
 
   it("alternates turns: each fighter strikes once per round", () => {
     const s = initBattle(hero("warrior"), foe({ hp: 1e9 }));
-    const first = s.turn;
+    const first = current(s)?.id;
     step(s);
-    expect(s.turn).toBe(first === 0 ? 1 : 0);
+    expect(current(s)?.id).not.toBe(first);
     step(s);
-    expect(s.turn).toBe(first);
+    expect(current(s)?.id).toBe(first);
     expect(s.round).toBe(2);
   });
 

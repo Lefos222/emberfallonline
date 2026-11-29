@@ -6,11 +6,15 @@ import { BATTLES_PER_LEVEL, CLASSES, heroStats, powerBreakdown, type Hero } from
 import { update, useGame } from "./store";
 import { GameTabs, Gold, Panel, fmt } from "./ui";
 import { LevelProgress } from "./LevelCurve";
+import { SkillTreeContent } from "./SkillTree";
+import { PassiveTreeContent } from "./PassiveTree";
+import { SkillLoadout } from "./SkillLoadout";
+import { insightFrom } from "./passives";
 import { RenownTraining } from "./RenownPanel";
 
 export function ThroneHall({ onClose }: { onClose: () => void }) {
   const { hero } = useGame();
-  const [tab, setTab] = useState<"overview" | "ach" | "history">("overview");
+  const [tab, setTab] = useState<"overview" | "skills" | "passives" | "ach" | "history">("skills");
   const [achCat, setAchCat] = useState<AchCategory | "All">("All");
   /** True while the list shows only what can be claimed right now. */
   const [readyOnly, setReadyOnly] = useState(false);
@@ -25,6 +29,8 @@ export function ThroneHall({ onClose }: { onClose: () => void }) {
     if (!isClaimable(h, a)) return; // one-time: re-checked against latest save
     h.achClaimed = [...(h.achClaimed ?? []), a.id];
     h.gold += achGold(a);
+    h.insight = (h.insight ?? 0) + insightFrom({ kind: "achievement", claimed: true });
+    if (Math.random() < 0.25) h.bonusPts = (h.bonusPts ?? 0) + 1;
   };
   const claim = (id: string) => update((h) => {
     const a = ACHIEVEMENTS.find((x) => x.id === id);
@@ -37,8 +43,10 @@ export function ThroneHall({ onClose }: { onClose: () => void }) {
   });
 
   return (
-    <Panel title={tr("Throne Hall")} subtitle={tr("Hero training, achievements and battle history")} art="crown" onClose={onClose} wide>
+    <Panel title={tr("Throne Hall")} subtitle={tr("Skill tree, passives, hero training and achievements")} art="crown" onClose={onClose} wide>
       <GameTabs label={tr("Throne Hall")} value={tab} onChange={setTab} tabs={[
+        { id: "skills", name: "Skill Tree" },
+        { id: "passives", name: "Passives" },
         { id: "overview", name: "Progression" },
         { id: "ach", name: "Achievements", badge: claimable },
         { id: "history", name: "Battle History" },
@@ -140,7 +148,10 @@ export function ThroneHall({ onClose }: { onClose: () => void }) {
           </div>
         </div>
         </div>
-      ) : null}
+      ) : tab === "passives" ? <PassiveTreeContent /> : <>
+        <SkillLoadout />
+        <SkillTreeContent />
+      </>}
     </Panel>
   );
 }

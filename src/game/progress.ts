@@ -1,3 +1,4 @@
+import { insightFrom } from "./passives";
 import type { HeroClass, Item, Slot } from "./data";
 
 /** Every level costs this many battles, counted by recordBattle below. */
@@ -38,6 +39,7 @@ export interface ProgressState {
   /** Battles fought since the last level-up, and the level they were counted for. */
   levelBattles?: number;
   battleLevel?: number;
+  insight?: number;
   voidCrystals?: number;
   /** Gold given to the guild and coins spent in its hall (see guild-tower.ts). */
   guildLedger?: { donated?: number; spent?: number };
@@ -90,6 +92,7 @@ export function recordBattle(h: ProgressState, e: { title: string; won: boolean;
   r.battles++;
   if (e.won) { r.wins++; if (e.boss) r.bosses++; if (e.arena) r.arenaWins++; } else r.losses++;
   h.record = r;
+  h.insight = (h.insight ?? 0) + insightFrom({ kind: "campaign", won: e.won, boss: e.boss });
   h.history = [{ t: Date.now(), title: e.title, won: e.won, boss: e.boss, rewards: e.rewards.slice(0, 4), log: e.log?.slice(0, 30) }, ...(h.history ?? [])].slice(0, HISTORY_CAP);
   // Battle progress: every recorded battle is one step toward the next level. A level-up from any
   // other source (a quest, a scroll) resets the count, so "battles to level" never lies.
@@ -99,6 +102,7 @@ export function recordBattle(h: ProgressState, e: { title: string; won: boolean;
     h.levelBattles = 0;
     if (h.level < LEVEL_CAP) h.level++; else h.paragon++;
     h.battleLevel = h.level;
+    h.insight = (h.insight ?? 0) + 3;
     h.voidCrystals = (h.voidCrystals ?? 0) + 2;
   }
 }

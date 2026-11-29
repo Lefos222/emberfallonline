@@ -1,4 +1,5 @@
 # Roadmap (current request)
+- [x] Nov 29: Preserve grandfathered equipment, enforce +5 drop/current-level equip boundaries (including server Spire awards), and restore animated skill combat and skill trees; 58 focused tests passed and signed-in attack → reward → persisted history verified.
 - [x] Nov 17, 15:28: Raise all Diamond costs 10% and enforce one-month VIP expiry, preserving existing purchases.
 - [x] Nov 17, 15:29: Enable Stripe test payments, create products; completed test-card purchases are recorded delivered without touching real saves; atomic delivery and spend checks.
 - [x] Nov 17, 15:31: Import existing products; VIP is nonrenewing, adds 30 days preserving higher active tiers; seller Greece.

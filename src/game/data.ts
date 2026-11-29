@@ -2,6 +2,8 @@ import warriorImg from "@/assets/heroes/knight-male-idle.png";
 import { locAll } from "./i18n";
 import mageImg from "@/assets/heroes/mage-male-idle.png";
 import archerImg from "@/assets/heroes/archer-male-idle.png";
+import { talentFx, talentSkills } from "./talents";
+import { mergePassiveFx } from "./passives";
 import skeletonImg from "@/assets/enemy-skeleton.png";
 import goblinImg from "@/assets/enemy-goblin.png";
 import demonImg from "@/assets/enemy-demon.png";
@@ -461,12 +463,12 @@ export const DROP_LEVEL_AHEAD = 5;
 /** The level a piece of equipment requires: its own item level. */
 export const itemLevel = (it: Pick<Item, "ilvl">) => Math.max(1, Math.floor(it.ilvl));
 /** Whether a hero of this level meets a piece's requirement. */
-export const canWear = (level: number, it: Pick<Item, "ilvl">) => itemLevel(it) <= Math.max(1, Math.floor(level));
+export const canWear = (level: number, it: Pick<Item, "ilvl">) => itemLevel(it) <= Math.max(0, Math.floor(level));
 /** The highest item level a drop may have for a hero of this level. */
-export const dropLevelCap = (level: number) => Math.max(1, Math.floor(level)) + DROP_LEVEL_AHEAD;
+export const dropLevelCap = (level: number) => Math.max(0, Math.floor(level)) + DROP_LEVEL_AHEAD;
 /** Clamp any rolled item level into the hero's legal drop band (level .. level + 5). */
 export const clampDropLevel = (level: number, ilvl: number) => {
-  const lv = Math.max(1, Math.floor(level));
+  const lv = Math.max(0, Math.floor(level));
   return Math.min(dropLevelCap(lv), Math.max(lv, Math.floor(ilvl)));
 };
 
@@ -483,7 +485,7 @@ export function wornCompare(h: { equipment: GearRecord }, it: Item): Item | unde
  * Returns the position used, or null when the piece could not be worn.
  *
  * A piece carries a required level equal to its item level (see `itemLevel`), so nothing can be
- * worn above the hero's own level. The same gate runs on the server's save validation.
+ * newly worn above the hero's own level. Existing worn pieces are not revalidated.
  */
 export function equipItem(
   h: { equipment: GearRecord; inventory: Item[]; level: number },
@@ -604,6 +606,12 @@ export interface Hero {
   dungeons?: Record<string, number>;
   /** Chosen face for the layered portrait; absent keeps the original painted model (see customization.ts). */
   face?: HeroFace;
+  talents?: Record<string, number>;
+  bonusPts?: number;
+  skillLoadout?: string[];
+  spec?: string;
+  passives?: Record<string, number>;
+  insight?: number;
   record?: CombatRecord;
   history?: BattleEntry[];
   /** Achievement ids whose one-time reward was claimed. */
@@ -908,11 +916,7 @@ export function normalizeHero(h: Hero): Hero {
     const worn = h.equipment[pos];
     if (worn && worn.rarity > maxRarity) delete h.equipment[pos];
   }
-  // Gear above the hero's level can never stay worn: it goes back to the bag until they reach it.
-  for (const pos of WEAR_SLOTS) {
-    const worn = h.equipment[pos];
-    if (worn && !canWear(h.level, worn)) { delete h.equipment[pos]; h.inventory = [...h.inventory, worn]; }
-  }
+  // Already-worn gear is grandfathered: only equipItem checks new equipment levels.
   // Enhancement is capped at +60 now: older saves that climbed past it are clamped down.
   for (const it of [...h.inventory, ...WEAR_SLOTS.map((p) => h.equipment[p])]) {
     if (it && it.enh > ENHANCE_MAX) it.enh = ENHANCE_MAX;
@@ -969,38 +973,13 @@ function boosted<T extends object>(fx: T): T {
   return out as T;
 }
 
-/**
- * The flat veteran curve that replaced the talent and passive trees.
- *
- * Those trees paid a hero a growing pile of percentage bonuses for points spent on skills. With
- * the skill system removed, the same power is earned by levelling itself: every level adds a
- * small, permanent bonus to the same stats the trees used to raise. Nothing is spent or chosen,
- * so a hero can never fall behind by putting points in the "wrong" place.
- */
-export function veteranFx(h: Pick<Hero, "level" | "paragon">): {
-  hpPct: number; atkPct: number; defPct: number; crit: number; dodge: number; critDmg: number; pen: number;
-} {
-  const lv = Math.max(1, h.level) + Math.max(0, h.paragon);
-  return {
-    hpPct: lv * 0.2,
-    atkPct: lv * 0.15,
-    defPct: lv * 0.12,
-    crit: lv * 0.02,
-    dodge: lv * 0.01,
-    critDmg: lv * 0.1,
-    pen: lv * 0.01,
-  };
-}
-
 function computeStats(
   h: Hero,
   opts: { gear: boolean; attrs: boolean; asc: boolean; talents?: boolean },
 ): Stats {
-  // Skills are gone: the old talent tree's power is folded into a flat veteran curve that every
-  // hero earns simply by levelling, so a hero is never weaker than the old tree made them.
   const tf = opts.talents
-    ? veteranFx(h)
-    : { hpPct: 0, atkPct: 0, defPct: 0, crit: 0, dodge: 0, critDmg: 0, pen: 0 };
+    ? mergePassiveFx(h, talentFx(h))
+    : { hpPct: 0, atkPct: 0, defPct: 0, crit: 0, dodge: 0, critDmg: 0, pen: 0, heal: 0, block: 0, acc: 0 };
   if (opts.talents) tf.hpPct += friendshipHealthPct(h);
   // Gems add the chart's flat stats; Astrals, drills and guild skills stay percentage based.
   const gm = opts.gear ? gemFx(h.equipment) : zeroGemFx();
@@ -1025,6 +1004,7 @@ function computeStats(
   // Individual stat trainings: permanent percentage bonuses from barracks training (see drills.ts).
   const st = opts.talents ? boosted(statTrainFx(h)) : zeroFx();
   const ex = (k: "matkPct" | "mdefPct" | "acc" | "block" | "mpen" | "heal") =>
+    (k === "heal" || k === "block" || k === "acc" ? tf[k] : 0) +
     (xa?.[k] ?? 0) +
     (dr?.[k] ?? 0) +
     (gf2?.[k] ?? 0) +
@@ -1273,7 +1253,7 @@ export function powerBreakdown(h: Hero): PowerSource[] {
     { label: "Attributes", power: withAttrs - base },
     { label: "Equipment", power: withGear - withAttrs },
     { label: `Ascension ${h.paragon}`, power: withAsc - withGear },
-    { label: "Veteran rank, drills, Astrals, Synthesis, Enlightenment & Renown", power: total - withAsc },
+    { label: "Skills, drills, Astrals, Synthesis, Enlightenment & Renown", power: total - withAsc },
   ];
 }
 export const powerOf = (s: { hp: number; atk: number; def: number; crit: number }) =>
@@ -1436,9 +1416,42 @@ export function campaignFightRewards(level: number, stage: number, frontier: num
     : { xp, gold, replay };
 }
 
-// ---------- Combat ----------
-// Fights are passive-only: there are no abilities, cooldowns or resources. Everything a hero
-// brings to a duel is a stat, so `combat.ts` needs nothing beyond the numbers below.
+// ---------- Skills ----------
+export interface Skill {
+  id: string;
+  name: string;
+  mult: number;
+  hits?: number;
+  cd: number;
+  heal?: number;
+  stun?: boolean;
+  teamHeal?: number;
+  crit?: boolean;
+  icon: string;
+}
+export const SKILLS: Record<HeroClass, Skill[]> = locAll(
+  {
+    warrior: [
+      { id: "strike", name: "Strike", mult: 1, cd: 0, icon: "sword" },
+      { id: "cleave", name: "Cleave", mult: 1.9, cd: 3, icon: "axe" },
+      { id: "rage", name: "Bloodrage", mult: 2.8, cd: 5, heal: 0.15, icon: "flame" },
+    ],
+    mage: [
+      { id: "bolt", name: "Arcane Bolt", mult: 1, cd: 0, icon: "sparkles" },
+      { id: "nova", name: "Frost Nova", mult: 1.5, cd: 4, stun: true, icon: "snowflake" },
+      { id: "meteor", name: "Meteor", mult: 3.3, cd: 5, icon: "flame" },
+    ],
+    archer: [
+      { id: "shot", name: "Shot", mult: 1, cd: 0, icon: "target" },
+      { id: "volley", name: "Volley", mult: 0.75, hits: 3, cd: 3, icon: "wind" },
+      { id: "snipe", name: "Death Snipe", mult: 2.6, cd: 5, crit: true, icon: "crosshair" },
+    ],
+  },
+  ["name"],
+);
+
+/** Battle abilities for a hero, including skill-tree upgrades. */
+export const heroSkills = (h: Hero): Skill[] => talentSkills(SKILLS[h.cls], h);
 
 /** Armor can never reduce a hit below this share of its raw damage, so stacked defense stays
  *  useful without ever making a fight unloseable (or an enemy unkillable). */

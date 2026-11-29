@@ -17,3 +17,6 @@ export function setBattleSpeed(v: BattleSpeed) {
 }
 export const battleStepMs = (v: BattleSpeed = getBattleSpeed()) =>
   BATTLE_SPEEDS.find((s) => s.id === v)?.ms ?? 450;
+
+export const readFastFights = () => getBattleSpeed() === "fast";
+export const saveFastFights = (fast: boolean) => setBattleSpeed(fast ? "fast" : "normal");
