@@ -723,6 +723,8 @@ export interface Hero {
   equippedTitle?: string;
   /** One-time patch gold grant: 1000 gold per player after the titles/astral patch. */
   patchGoldClaimed?: boolean;
+  /** One-time repair that put the gear the level lock had moved to the bag back on (see restorePreLockGear). */
+  gearRestored?: boolean;
   /** Daily bonus chest: every 30 min till level 30, mostly gold (see daily-chest.ts). */
   dailyChest?: { last?: number; claims?: number };
   /** Astral summon counter for RNG gating (see crafting.ts). */
@@ -895,6 +897,39 @@ export interface PowerSource {
   power: number;
 }
 
+/**
+ * The gear level lock once took every worn piece above the hero's level off and appended it to the
+ * end of the bag, in wear-position order. The lock stays, but those pieces are grandfathered back on
+ * once, so a player wears what they wore before the update again. New drops are unshifted to the
+ * front of the bag, so the pieces the lock moved are the trailing run of above-level gear; nothing
+ * found after the update is touched, and a stronger piece worn now is never displaced.
+ */
+function restorePreLockGear(h: Hero) {
+  if (h.gearRestored) return;
+  h.gearRestored = true;
+  // Walk the bag from the end. The lock appended what it took off in wear-position order, and
+  // everything found since is unshifted to the front, so the run ends where that order breaks.
+  const restores: { pos: WearSlot; it: Item }[] = [];
+  let limit = WEAR_SLOTS.length;
+  for (let i = h.inventory.length - 1; i >= 0 && limit > 0; i -= 1) {
+    const it = h.inventory[i];
+    if (canWear(h.level, it)) break;
+    const pos = wearOf(it.slot)
+      .filter((p) => WEAR_SLOTS.indexOf(p) < limit)
+      .pop();
+    if (!pos) break;
+    restores.push({ pos, it });
+    limit = WEAR_SLOTS.indexOf(pos);
+  }
+  for (const { pos, it } of restores) {
+    const worn = h.equipment[pos];
+    if (worn && itemScore(worn) >= itemScore(it)) continue;
+    h.inventory = h.inventory.filter((x) => x.id !== it.id);
+    if (worn) h.inventory.unshift(worn);
+    h.equipment[pos] = it;
+  }
+}
+
 /** Upgrade old saves (Might/Vitality/Bulwark/Fortune) to Str/Int/Agi/Vit. */
 export function normalizeHero(h: Hero): Hero {
   const a = h.attrs as unknown as {
@@ -916,7 +951,9 @@ export function normalizeHero(h: Hero): Hero {
     const worn = h.equipment[pos];
     if (worn && worn.rarity > maxRarity) delete h.equipment[pos];
   }
-  // Already-worn gear is grandfathered: only equipItem checks new equipment levels.
+  // Already-worn gear is grandfathered: only equipItem checks new equipment levels. The pieces the
+  // lock once took off are put back on (once) before the rest of the save is repaired.
+  restorePreLockGear(h);
   // Enhancement is capped at +60 now: older saves that climbed past it are clamped down.
   for (const it of [...h.inventory, ...WEAR_SLOTS.map((p) => h.equipment[p])]) {
     if (it && it.enh > ENHANCE_MAX) it.enh = ENHANCE_MAX;

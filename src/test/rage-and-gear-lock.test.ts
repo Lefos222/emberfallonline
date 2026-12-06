@@ -1,7 +1,87 @@
 import { describe, expect, it, vi } from "vitest";
 import { initBattle, playerAct, heroUnit } from "@/game/combat";
-import { canWear, clampDropLevel, equipItem, makeItem, newHero, normalizeHero, unequipItem } from "@/game/data";
+import {
+  WEAR_SLOTS,
+  canWear,
+  clampDropLevel,
+  equipItem,
+  makeItem,
+  newHero,
+  normalizeHero,
+  unequipItem,
+} from "@/game/data";
 import { rollLoot } from "@/game/logic";
+
+/** What the gear level lock used to do on load: take above-level worn gear off into the bag. */
+function lockTook(h: ReturnType<typeof newHero>) {
+  for (const pos of WEAR_SLOTS) {
+    const worn = h.equipment[pos];
+    if (worn && !canWear(h.level, worn)) {
+      delete h.equipment[pos];
+      h.inventory = [...h.inventory, worn];
+    }
+  }
+}
+
+describe("gear the level lock moved to the bag", () => {
+  it("puts every piece back on, exactly as it was worn", () => {
+    const h = newHero("Lock", "warrior");
+    h.level = 30;
+    h.equipment = {};
+    const weapon = makeItem("warrior", 70, 2, "weapon");
+    const armour = makeItem("warrior", 65, 2, "armour");
+    h.equipment.weapon = weapon;
+    h.equipment.armour = armour;
+    lockTook(h);
+    normalizeHero(h);
+    expect(h.equipment.weapon).toEqual(weapon);
+    expect(h.equipment.armour).toEqual(armour);
+    expect(h.inventory).toEqual([]);
+  });
+
+  it("never wears a drop found after the lock just because it is above the hero's level", () => {
+    const h = newHero("Lock", "warrior");
+    h.level = 30;
+    h.equipment = {};
+    const oldWeapon = makeItem("warrior", 70, 2, "weapon");
+    h.equipment.weapon = oldWeapon;
+    lockTook(h);
+    const fresh = makeItem("warrior", 35, 2, "weapon");
+    h.inventory.unshift(fresh);
+    normalizeHero(h);
+    expect(h.equipment.weapon).toEqual(oldWeapon);
+    expect(h.inventory).toEqual([fresh]);
+  });
+
+  it("keeps a stronger piece the hero wears now and leaves the old one in the bag", () => {
+    const h = newHero("Lock", "warrior");
+    h.level = 30;
+    h.equipment = {};
+    const oldWeapon = makeItem("warrior", 70, 2, "weapon");
+    h.equipment.weapon = oldWeapon;
+    lockTook(h);
+    const current = makeItem("warrior", 60, 4, "weapon");
+    h.equipment.weapon = current;
+    normalizeHero(h);
+    expect(h.equipment.weapon).toEqual(current);
+    expect(h.inventory).toContainEqual(oldWeapon);
+  });
+
+  it("runs once, so taking a restored piece off later keeps it off", () => {
+    const h = newHero("Lock", "warrior");
+    h.level = 30;
+    h.equipment = {};
+    const weapon = makeItem("warrior", 70, 2, "weapon");
+    h.equipment.weapon = weapon;
+    lockTook(h);
+    normalizeHero(h);
+    expect(h.equipment.weapon).toEqual(weapon);
+    expect(unequipItem(h, weapon, 100)).toBe(true);
+    normalizeHero(h);
+    expect(h.equipment.weapon).toBeUndefined();
+    expect(h.inventory).toContainEqual(weapon);
+  });
+});
 
 describe("grandfathered equipment", () => {
   it("keeps already-worn level-70 gear on a level-1 player across repeated loads", () => {
