@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { WORLD_EVENTS, statusOf, greekTime } from "./events";
+import { WEEKEND_NAME, weekendBoonWindow } from "./weekend-event";
 import { tr } from "./i18n";
 import { Panel } from "./ui";
 import { ArtIcon } from "./ArtIcon";
@@ -16,8 +17,20 @@ export function EventsHub({ onClose, onOpen }: { onClose: () => void; onOpen: (t
     { id: "minigames", name: "Minigame Hall", desc: "Pastimes that pay a little gold every day", icon: <img src={minigameIcon} alt="" width={256} height={256} className="h-10 w-10 object-contain" /> },
     { id: "calendar", name: "Event Calendar", desc: "World event calendar & reminders", icon: <ArtIcon name="calendar" size={40} /> },
   ];
+  const boon = weekendBoonWindow();
   return (
     <Panel title={tr("Events")} subtitle={tr("Every event in one place")} art="calendar" onClose={onClose}>
+      <div className="slot mb-2 flex items-center gap-3 p-3">
+        <ArtIcon name="calendar" size={40} />
+        <span className="flex-1">
+          <b className="font-display text-gold">{tr(WEEKEND_NAME)}</b>
+          {boon.live && <span className="ml-2 text-xs font-bold text-blood">{tr("Live now")}</span>}
+          <br />
+          <span className="text-xs text-muted-foreground">
+            {tr("Every Saturday and Sunday: fights, blitzes, quests and world events pay 15% more XP and gold.")}
+          </span>
+        </span>
+      </div>
       <div className="grid gap-2">
         {rows.map((r) => (
           <button key={r.id} className="slot flex items-center gap-3 p-3 text-left hover:ring-2 hover:ring-gold" onClick={() => onOpen(r.id)}>
@@ -41,6 +54,9 @@ function liveEvents(now: number): { key: string; name: string; endsAt: number }[
     const start = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), d.getUTCHours());
     out.push({ key: `arena:${start}`, name: "Arena Clash", endsAt: start + 3_600_000 });
   }
+  // The weekend boon opens at Greek midnight on Saturday and runs until Monday.
+  const boon = weekendBoonWindow(now);
+  if (boon.live) out.push({ key: `weekend:${boon.startsAt}`, name: WEEKEND_NAME, endsAt: boon.endsAt });
   return out;
 }
 

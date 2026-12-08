@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { t } from "./i18n";
+import { loadPanel, readPanel } from "./panel-cache";
 import bossArt from "@/assets/guild-raid-boss.webp";
 import trophyArt from "@/assets/guild-tournament.webp";
 import questArt from "@/assets/guild-quests.webp";
@@ -29,15 +30,17 @@ type Tab = "raid" | "quests" | "tournament" | "members";
 
 /** The guild's events hall: timed boss raids, weekly shared quests and the guild tournament. */
 export function GuildEvents({ start }: { start: StartBattle }) {
-  const { hero } = useGame();
+  const { hero, heroId } = useGame();
+  // The hall's tabs reopen on the state they last showed, so switching tabs never flashes "Loading…".
+  const key = `guild-events:${heroId ?? "none"}`;
   const [tab, setTab] = useState<Tab>("raid");
-  const [st, setSt] = useState<GuildEventsState | null>(null);
+  const [st, setSt] = useState<GuildEventsState | null>(() => readPanel<GuildEventsState>(key) ?? null);
   const [err, setErr] = useState("");
   const [msg, setMsg] = useState("");
   const [, tick] = useState(0);
   const reload = useCallback(() => {
-    loadGuildEvents().then((s) => { setSt(s); setErr(""); }).catch((e) => setErr(e instanceof Error ? e.message : String(e)));
-  }, []);
+    loadPanel(key, loadGuildEvents).then((s) => { setSt(s); setErr(""); }).catch((e) => setErr(e instanceof Error ? e.message : String(e)));
+  }, [key]);
   useEffect(() => { reload(); const i = setInterval(reload, 20000); const j = setInterval(() => tick((n) => n + 1), 1000); return () => { clearInterval(i); clearInterval(j); }; }, [reload]);
 
   const act = async (fn: () => Promise<unknown>, ok: (r: unknown) => string) => {

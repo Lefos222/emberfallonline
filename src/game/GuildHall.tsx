@@ -15,21 +15,41 @@ import { GuildRecords, type MemberHero } from './GuildRecords';
 import { GuildHallScene, type GuildLocation } from './GuildHallScene';
 import { GuildWars } from './GuildWars';
 import { GuildEvents } from './GuildEvents';
+import { loadGuildEvents } from './guild-events';
+import { loadGuildExtras } from './guild-extras';
+import { prefetchPanel, readPanel, writePanel } from './panel-cache';
 import { GuildStorage } from './GuildStorage';
 import type { StartBattle } from './panels';
 import { GUILD_RELICS, relicUnlocked } from './guild-tower';
 import { guildRanks } from './progress';
 
+/** Everything the hall shows once its queries land — kept so a reopened window paints immediately. */
+interface HallData {
+  guild: Tables<"guilds"> | null;
+  members: Tables<"guild_members">[];
+  memberHeroes: Record<string, MemberHero>;
+  invites: Tables<"guild_invites">[];
+  inviteNames: Record<string, string>;
+  messages: Tables<"chat_messages">[];
+  allGuilds: Tables<"guilds">[];
+  myApps: Tables<"guild_applications">[];
+  applications: Tables<"guild_applications">[];
+}
+
 export function GuildHall({ onClose, start }: { onClose: () => void; start: StartBattle }) {
   const { heroId, hero } = useGame();
   const request = useRequest();
-  const [guild, setGuild] = useState<Tables<"guilds"> | null>(null);
-  const [members, setMembers] = useState<Tables<"guild_members">[]>([]);
-  const [memberHeroes, setMemberHeroes] = useState<Record<string, MemberHero>>({});
-  const [invites, setInvites] = useState<Tables<"guild_invites">[]>([]);
-  const [inviteNames, setInviteNames] = useState<Record<string, string>>({});
-  const [messages, setMessages] = useState<Tables<"chat_messages">[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  // The hall reopens on the guild it last showed, so the window never flashes "Opening the guild
+  // gates…" twice: the saved rows paint at once and the fresh queries replace them behind it.
+  const hallKey = `guild-hall:${heroId ?? "none"}`;
+  const hall = readPanel<HallData>(hallKey);
+  const [guild, setGuild] = useState<Tables<"guilds"> | null>(hall?.guild ?? null);
+  const [members, setMembers] = useState<Tables<"guild_members">[]>(hall?.members ?? []);
+  const [memberHeroes, setMemberHeroes] = useState<Record<string, MemberHero>>(hall?.memberHeroes ?? {});
+  const [invites, setInvites] = useState<Tables<"guild_invites">[]>(hall?.invites ?? []);
+  const [inviteNames, setInviteNames] = useState<Record<string, string>>(hall?.inviteNames ?? {});
+  const [messages, setMessages] = useState<Tables<"chat_messages">[]>(hall?.messages ?? []);
+  const [loaded, setLoaded] = useState(!!hall);
   const [loadError, setLoadError] = useState(false);
   const [search, setSearch] = useState("");
   const [headTab, setHeadTab] = useState<"members" | "chat" | "records">("members");
@@ -37,12 +57,12 @@ export function GuildHall({ onClose, start }: { onClose: () => void; start: Star
   const [description, setDescription] = useState("");
   const [target, setTarget] = useState("");
   const [body, setBody] = useState("");
-  const [allGuilds, setAllGuilds] = useState<Tables<"guilds">[]>([]);
-  const [myApps, setMyApps] = useState<Tables<"guild_applications">[]>([]);
-  const [applications, setApplications] = useState<Tables<"guild_applications">[]>([]);
+  const [allGuilds, setAllGuilds] = useState<Tables<"guilds">[]>(hall?.allGuilds ?? []);
+  const [myApps, setMyApps] = useState<Tables<"guild_applications">[]>(hall?.myApps ?? []);
+  const [applications, setApplications] = useState<Tables<"guild_applications">[]>(hall?.applications ?? []);
   const [applyMsg, setApplyMsg] = useState<Record<string, string>>({});
   // The charter: leaders and officers can rewrite the guild's description and announcement.
-  const [charter, setCharter] = useState({ description: "", announcement: "" });
+  const [charter, setCharter] = useState({ description: hall?.guild?.description ?? "", announcement: hall?.guild?.announcement ?? "" });
   const [editingCharter, setEditingCharter] = useState(false);
   // The courtyard is the way in: members land on their guild's banner and walk to a room.
   const [location, setLocation] = useState<GuildLocation>("headquarters");
@@ -68,10 +88,12 @@ export function GuildHall({ onClose, start }: { onClose: () => void; start: Star
     } catch (e) { return fail(e); }
     setInvites(invitation.data ?? []);
     const ids = (invitation.data ?? []).map((i) => i.guild_id);
+    let names: Record<string, string> = {};
     if (ids.length) {
       const { data, error } = await supabase.from("guilds").select("id,name").in("id", ids);
       if (error) return fail(new Error(error.message));
-      setInviteNames(Object.fromEntries((data ?? []).map((g) => [g.id, g.name])));
+      names = Object.fromEntries((data ?? []).map((g) => [g.id, g.name]));
+      setInviteNames(names);
     }
     // Own pending applications (for withdrawing)
     const { data: apps, error: appsError } = await supabase.from("guild_applications").select("*").eq("hero_id", heroId).eq("status", "pending");
@@ -83,6 +105,10 @@ export function GuildHall({ onClose, start }: { onClose: () => void; start: Star
       const { data: guilds, error } = await supabase.from("guilds").select("*").order("name");
       if (error) return fail(new Error(error.message));
       setAllGuilds(guilds ?? []);
+      writePanel<HallData>(hallKey, {
+        guild: null, members: [], memberHeroes: {}, invites: invitation.data ?? [], inviteNames: names,
+        messages: [], allGuilds: guilds ?? [], myApps: apps ?? [], applications: [],
+      });
       setLoaded(true); return;
     }
     const id = membership.data.guild_id;
@@ -93,23 +119,28 @@ export function GuildHall({ onClose, start }: { onClose: () => void; start: Star
     ]);
     if (g.error || roster.error || chat.error) return fail(new Error(g.error?.message ?? roster.error?.message ?? chat.error?.message));
     const heroIds = (roster.data ?? []).map((m) => m.hero_id);
+    let heroes: Record<string, MemberHero> = {};
     if (heroIds.length) {
       const { data, error } = await supabase.from("heroes").select("id,name,level,power").in("id", heroIds);
       if (error) return fail(new Error(error.message));
-      setMemberHeroes(Object.fromEntries((data ?? []).map((h) => [h.id, { name: h.name, level: h.level, power: h.power }])));
-    } else {
-      setMemberHeroes({});
+      heroes = Object.fromEntries((data ?? []).map((h) => [h.id, { name: h.name, level: h.level, power: h.power }]));
     }
-    setGuild(g.data); setMembers(roster.data ?? []); setMessages((chat.data ?? []).reverse());
+    setMemberHeroes(heroes);
+    const log = (chat.data ?? []).slice().reverse();
+    setGuild(g.data); setMembers(roster.data ?? []); setMessages(log);
     setCharter({ description: g.data.description ?? "", announcement: g.data.announcement ?? "" });
     // Load pending applications if leader/officer
     const myRole = (roster.data ?? []).find((m) => m.hero_id === heroId)?.role;
+    let pendingApps: Tables<"guild_applications">[] = [];
     if (myRole === "leader" || myRole === "officer") {
       const { data: pending } = await supabase.from("guild_applications").select("*").eq("guild_id", id).eq("status", "pending").order("created_at", { ascending: false });
-      setApplications(pending ?? []);
-    } else {
-      setApplications([]);
+      pendingApps = pending ?? [];
     }
+    setApplications(pendingApps);
+    writePanel<HallData>(hallKey, {
+      guild: g.data, members: roster.data ?? [], memberHeroes: heroes, invites: invitation.data ?? [],
+      inviteNames: names, messages: log, allGuilds: [], myApps: apps ?? [], applications: pendingApps,
+    });
     setLoaded(true);
   };
   useEffect(() => { void request.run(load); }, [heroId]);
@@ -122,6 +153,16 @@ export function GuildHall({ onClose, start }: { onClose: () => void; start: Star
     const channel = supabase.channel(`guild-hall:${guild.id}`).on("postgres_changes", { event: "INSERT", schema: "public", table: "chat_messages", filter: `guild_id=eq.${guild.id}` }, () => { void request.run(load); }).subscribe();
     return () => { void supabase.removeChannel(channel); };
   }, [guild?.id]);
+  // Warm the hall's rooms while the player is in the courtyard, so their tabs open on content
+  // instead of a loading line. A room that is already cached is left alone.
+  useEffect(() => {
+    if (!guild || request.busy) return;
+    const timer = setTimeout(() => {
+      prefetchPanel(`guild-events:${heroId ?? "none"}`, loadGuildEvents);
+      prefetchPanel(`guild-extras:${heroId ?? "none"}`, loadGuildExtras);
+    }, 1200);
+    return () => clearTimeout(timer);
+  }, [guild?.id, heroId, request.busy]);
   const mutate = async (fn: (id: string) => PromiseLike<{ error: { message: string } | null }>) => withServerHero(async (id) => {
     const result = await fn(id);
     if (result.error) throw new Error(result.error.message);
@@ -171,7 +212,7 @@ export function GuildHall({ onClose, start }: { onClose: () => void; start: Star
   };
   return <Panel title={t("Guild Hall")} subtitle={t("Your guild, tower and treasury")} art="guild" onClose={onClose} wide>
     <div className="flex justify-end"><Button variant="outline" size="icon" aria-label={t("Refresh guild")} disabled={request.busy} onClick={() => void request.run(load)}><RefreshCw /></Button></div>
-    <RequestStatus {...request} />
+    <RequestStatus busy={request.busy && !loaded} error={request.error} />
     {!loaded && <p role="status" className="py-8 text-center text-muted-foreground">{t("Opening the guild gates…")}</p>}
     {loaded && !guild && !loadError && <>
       <GuildHallScene name="Guild Hall" level={1} members={0} location="headquarters" court onSelect={() => {}} />

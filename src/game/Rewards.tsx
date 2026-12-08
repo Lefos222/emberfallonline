@@ -13,6 +13,7 @@ import { activities, reward, rewardLines, takeLuckyShot } from "./services";
 import { object, type Activities, type Objective } from "./services-contract";
 import { ASTRAL_ODDS, ASTRAL_RARITY, astralLabel, astralStatText, type Astral } from "./crafting";
 import { DailyRewardsBoard } from "./DailyRewardsBoard";
+import { loadPanel, readPanel } from "./panel-cache";
 
 export function useRequest() {
   const locked = useRef(false);
@@ -32,21 +33,32 @@ export function RequestStatus({ busy, error }: { busy: boolean; error: string | 
     {error && <p role="alert" className="my-2 break-words text-sm text-hp">{error}</p>}</>;
 }
 
+/** The mailbox's letters and their read/claimed state, loadable before the window opens. */
+export interface MailData { mail: Tables<"mail">[]; states: Tables<"mail_state">[] }
+
+export async function loadMail(heroId: string): Promise<MailData> {
+  const [messages, status] = await Promise.all([
+    supabase.from("mail").select("*").or(`hero_id.eq.${heroId},hero_id.is.null`).order("created_at", { ascending: false }),
+    supabase.from("mail_state").select("*").eq("hero_id", heroId),
+  ]);
+  if (messages.error || status.error) throw new Error(messages.error?.message ?? status.error?.message);
+  return { mail: messages.data ?? [], states: status.data ?? [] };
+}
+
 export function Mailbox({ onClose }: { onClose: () => void }) {
   const { heroId } = useGame();
   const request = useRequest();
-  const [mail, setMail] = useState<Tables<"mail">[] | null>(null);
-  const [states, setStates] = useState<Tables<"mail_state">[]>([]);
+  // The letters a reopened mailbox last showed paint at once; the fresh read replaces them behind it.
+  const key = `mailbox:${heroId ?? "none"}`;
+  const cached = readPanel<MailData>(key);
+  const [mail, setMail] = useState<Tables<"mail">[] | null>(cached?.mail ?? null);
+  const [states, setStates] = useState<Tables<"mail_state">[]>(cached?.states ?? []);
   const [selected, select] = useState<string | null>(null);
   const [claimed, setClaimed] = useState<string[]>([]);
   const load = async () => {
     if (!heroId) return;
-    const [messages, status] = await Promise.all([
-      supabase.from("mail").select("*").or(`hero_id.eq.${heroId},hero_id.is.null`).order("created_at", { ascending: false }),
-      supabase.from("mail_state").select("*").eq("hero_id", heroId),
-    ]);
-    if (messages.error || status.error) throw new Error(messages.error?.message ?? status.error?.message);
-    setMail(messages.data ?? []); setStates(status.data ?? []);
+    const data = await loadPanel(key, () => loadMail(heroId));
+    setMail(data.mail); setStates(data.states);
   };
   useEffect(() => { void request.run(load); }, [heroId]);
   const current = mail?.find((m) => m.id === selected);
@@ -54,7 +66,7 @@ export function Mailbox({ onClose }: { onClose: () => void }) {
   const expired = current?.expires_at ? Date.parse(current.expires_at) <= Date.now() : false;
   return <Panel title={t("Mailbox")} subtitle={t("Rewards and letters from the realm")} art="mail" onClose={onClose} wide>
     <div className="mb-3 flex justify-end"><Button variant="outline" size="icon" aria-label={t("Refresh mailbox")} disabled={request.busy} onClick={() => void request.run(load)}><RefreshCw /></Button></div>
-    <RequestStatus {...request} />
+    <RequestStatus busy={request.busy && mail === null} error={request.error} />
     <div className="grid gap-5 md:grid-cols-[1fr_1.4fr]">
       <div className="space-y-1">{mail?.length === 0 && <p className="py-6 text-muted-foreground">{t("Your mailbox is empty.")}</p>}
         {mail?.map((m) => <Button key={m.id} variant="ghost" disabled={request.busy} className={`h-auto w-full justify-start whitespace-normal py-3 text-left ${selected === m.id ? "bg-accent" : ""}`} onClick={() => void request.run(async () => {

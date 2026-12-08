@@ -11,6 +11,7 @@ import {
 } from "./data";
 import { statTrainFx } from "./drills";
 import { vipGoldMultiplier, vipLevelOf } from "./vip-perks";
+import { weekendBoonMultiplier } from "./weekend-event";
 
 /** Void Crystals a hero banks for each level gained — the slow trickle behind advanced training. */
 export const CRYSTALS_PER_LEVEL = 2;
@@ -24,13 +25,15 @@ export const BOSS_CRYSTALS = 1;
  * level (see recordBattle in progress.ts). XP is the lifetime tally the reward screens report,
  * so a quest or a scroll can never skip a level the hero has not fought for.
  */
-export function grant(h: Hero, xp: number, gold: number): { levels: number } {
+export function grant(h: Hero, xp: number, gold: number, now = Date.now()): { levels: number } {
   const goldMult = 1 + (statTrainFx(h).goldScale ?? 0) / 100;
   // VIP members earn more gold from every payout that goes through grant(): battles, blitzes,
   // events, activities and the daily boards. Diamonds never pass through here.
   const vipMult = vipGoldMultiplier(vipLevelOf(h));
-  h.gold += Math.round(gold * goldMult * vipMult);
-  h.xp += Math.max(0, Math.round(xp));
+  // The Weekend Boon tops up both sides of every payout while it runs (see weekend-event.ts).
+  const boon = weekendBoonMultiplier(now);
+  h.gold += Math.round(gold * goldMult * vipMult * boon);
+  h.xp += Math.max(0, Math.round(xp * boon));
   return { levels: 0 };
 }
 
