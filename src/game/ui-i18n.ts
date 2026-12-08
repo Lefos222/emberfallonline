@@ -2564,5 +2564,21 @@ export const UI_TEXT: Record<string, ContentRow> = {
   "Sells for": ["Πωλείται για", "Sprzedaje się za"],
   "enchant chance": ["πιθανότητα μαγείας", "szansy na zaklęcie"],
 
+  // ---------- Weekend Boon ----------
+  "Weekend Boon": ["Ευλογία του Σαββατοκύριακου", "Błogosławieństwo weekendu"],
+  "Weekend event": ["Γεγονός Σαββατοκύριακου", "Wydarzenie weekendowe"],
+  "The realm keeps the weekend: every fight, blitz, quest and world event pays 15% more XP and gold.": [
+    "Το βασίλειο τιμά το Σαββατοκύριακο: κάθε μάχη, blitz, αποστολή και γεγονός κόσμου δίνει 15% περισσότερο XP και χρυσό.",
+    "Królestwo świętuje weekend: każda walka, blitz, zadanie i wydarzenie świata daje 15% więcej XP i złota.",
+  ],
+  "1.15× XP and gold on fight, quest and event payouts": [
+    "1,15× XP και χρυσός σε μάχες, αποστολές και γεγονότα",
+    "1,15× XP i złoto za walki, zadania i wydarzenia",
+  ],
+  "Every Saturday and Sunday: fights, blitzes, quests and world events pay 15% more XP and gold.": [
+    "Κάθε Σάββατο και Κυριακή: μάχες, blitz, αποστολές και γεγονότα κόσμου δίνουν 15% περισσότερο XP και χρυσό.",
+    "W każdą sobotę i niedzielę: walki, blitze, zadania i wydarzenia świata dają 15% więcej XP i złota.",
+  ],
+
   // @@ROWS@@
 };

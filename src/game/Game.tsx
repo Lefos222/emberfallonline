@@ -11,7 +11,9 @@ import wheelIcon from "@/assets/wheel-of-fortune.webp";
 import { useNavigate } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ActivityBoard, LuckyShots, Mailbox } from "./Rewards";
+import { ActivityBoard, LuckyShots, Mailbox, loadMail } from "./Rewards";
+import { fetchListings } from "./auction-services";
+import { prefetchPanel } from "./panel-cache";
 import { ArtIcon, type ArtIconName } from "./ArtIcon";
 import { GuildHall } from "./GuildHall";
 import { WorldChat } from "./WorldChat";
@@ -176,6 +178,17 @@ export function Game() {
     update((h) => {
       openVipActivities(h);
     });
+  }, [heroId]);
+
+  // Warm the windows that read from the server (mailbox, auction) just after the castle loads, so
+  // their first open paints content instead of an empty frame. A failed warm simply leaves them cold.
+  useEffect(() => {
+    if (!heroId) return;
+    const timer = setTimeout(() => {
+      prefetchPanel(`mailbox:${heroId}`, () => loadMail(heroId));
+      prefetchPanel(`auction:${heroId}`, fetchListings);
+    }, 1500);
+    return () => clearTimeout(timer);
   }, [heroId]);
 
   // A tab closed before Stripe redirected back is reconciled the next time the shop opens.

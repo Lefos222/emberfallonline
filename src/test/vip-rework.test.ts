@@ -21,8 +21,10 @@ describe("VIP gold advantage", () => {
     const member = vipHero(3);
     free.gold = 0;
     member.gold = 0;
-    grant(free, 0, 1000);
-    grant(member, 0, 1000);
+    // A weekday payout, so the Weekend Boon's +15% does not stack onto the VIP comparison.
+    const weekday = Date.UTC(2026, 0, 6, 12);
+    grant(free, 0, 1000, weekday);
+    grant(member, 0, 1000, weekday);
     expect(free.gold).toBe(1000);
     expect(member.gold).toBe(1150);
   });

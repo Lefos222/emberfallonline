@@ -4,6 +4,8 @@ import { initBattle, step, heroUnit } from '@/game/combat';
 import { grant } from '@/game/logic';
 import { newHero } from '@/game/data';
 
+/** Tuesday, 6 January 2026 — an ordinary weekday, outside the weekend boon's window. */
+const WEEKDAY = Date.UTC(2026, 0, 6, 12);
 const f = { name: 'Hero', img: '', hp: 1000, atk: 100, def: 50, crit: 0, dodge: 0, level: 1, cls: 'warrior' as const, acc: 100 };
 const enemy = { name: 'Enemy', img: '', hp: 10000, atk: 1, def: 0, crit: 0, dodge: 0, level: 1, acc: 0 };
 describe('confirmed scroll battle rules', () => {
@@ -20,7 +22,8 @@ describe('confirmed scroll battle rules', () => {
   });
   it('XP scroll grants 20% actual XP with normal level handling', () => {
     const h = newHero('Test', 'warrior'); h.xp = 0;
-    grant(h, scrollXp(25, 1.2), 10);
+    // A weekday payout, so the Weekend Boon's +15% does not change the arithmetic under test.
+    grant(h, scrollXp(25, 1.2), 10, WEEKDAY);
     // 30 x the doc's 20% = 36, paid in full: the bar gains exactly the XP the player is shown.
     expect(h.xp).toBe(scrollXp(25, 1.2));
     expect(scrollXp(25)).toBe(25);

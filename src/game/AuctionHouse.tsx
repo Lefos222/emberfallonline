@@ -7,6 +7,7 @@ import { GearIcon } from './GearIcon';
 import { gemName, parseGem } from './crafting';
 import { buyListing, cancelListing, fetchListings, listGem, listItem, type Listing } from './auction-services';
 import { RequestStatus, useRequest } from './Rewards';
+import { loadPanel, readPanel } from './panel-cache';
 import { useGame } from './store';
 import { GameTabs, Gold, Panel, fmt } from './ui';
 
@@ -15,7 +16,9 @@ type Category = 'equipment' | 'gems';
 /** The player-to-player market, without its window, so the Auction House's tabs can host it. */
 export function AuctionBoard() {
   const { hero, heroId } = useGame();
-  const [listings, setListings] = useState<Listing[]>([]);
+  // The stall reopens on the listings it last showed, so the window never opens on an empty market.
+  const key = `auction:${heroId ?? "none"}`;
+  const [listings, setListings] = useState<Listing[]>(() => readPanel<Listing[]>(key) ?? []);
   const [notice, setNotice] = useState('');
   const [cat, setCat] = useState<Category>('equipment');
   const [itemId, setItemId] = useState('');
@@ -24,7 +27,7 @@ export function AuctionBoard() {
   const [price, setPrice] = useState(100);
   const request = useRequest();
 
-  const refresh = useCallback(async () => { setListings(await fetchListings()); }, []);
+  const refresh = useCallback(async () => { setListings(await loadPanel(key, fetchListings)); }, [key]);
   useEffect(() => { void refresh().catch(() => setListings([])); }, [refresh]);
 
   if (!hero) return null;

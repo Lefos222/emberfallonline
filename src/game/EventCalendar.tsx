@@ -33,6 +33,7 @@ import {
   type WorldEvent,
 } from "./events";
 import { countEventBossKill, eventBossKills, isBossEvent } from "./event-rewards";
+import { WeekendBoonCard } from "./WeekendBoon";
 
 const STORE_KEY = "ef-event-reminders";
 
@@ -232,6 +233,7 @@ export function EventCalendar({
       )}
 
       <div className="grid gap-3">
+        <WeekendBoonCard now={now} tz={tz} />
         {rows.map(({ ev, s }) => {
           const at = s.state === "live" ? s.endsAt : s.startsAt;
           const encounter = eventEncounter(

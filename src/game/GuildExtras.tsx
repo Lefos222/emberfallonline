@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { t } from "./i18n";
+import { loadPanel, readPanel } from "./panel-cache";
+import { useGame } from "./store";
 import { RealmPursuits } from "./RealmPursuits";
 import { Button } from "@/components/ui/button";
 import { MATS, type Mat } from "./crafting";
@@ -18,13 +20,16 @@ import {
 
 /** Guild bank, buffs, contribution shop, daily dice and member ranks. Every action is a server RPC. */
 export function GuildExtras() {
-  const [st, setSt] = useState<GuildExtrasState | null>(null);
+  const { heroId } = useGame();
+  // Reopening the bank tab shows the rows it showed a moment ago while the fresh state loads.
+  const key = `guild-extras:${heroId ?? "none"}`;
+  const [st, setSt] = useState<GuildExtrasState | null>(() => readPanel<GuildExtrasState>(key) ?? null);
   const [err, setErr] = useState("");
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const reload = useCallback(() => {
-    loadGuildExtras().then((s) => { setSt(s); setErr(""); }).catch((e) => setErr(e instanceof Error ? e.message : String(e)));
-  }, []);
+    loadPanel(key, loadGuildExtras).then((s) => { setSt(s); setErr(""); }).catch((e) => setErr(e instanceof Error ? e.message : String(e)));
+  }, [key]);
   useEffect(() => { reload(); }, [reload]);
 
   const act = async (fn: () => Promise<unknown>, ok: (r: Record<string, unknown>) => string) => {
