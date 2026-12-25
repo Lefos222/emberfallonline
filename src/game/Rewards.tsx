@@ -64,7 +64,7 @@ export function Mailbox({ onClose }: { onClose: () => void }) {
   const current = mail?.find((m) => m.id === selected);
   const state = states.find((s) => s.mail_id === selected);
   const expired = current?.expires_at ? Date.parse(current.expires_at) <= Date.now() : false;
-  return <Panel title={t("Mailbox")} subtitle={t("Rewards and letters from the realm")} art="mail" onClose={onClose} wide>
+  return <Panel title={t("Mailbox")} subtitle={t("Rewards and letters from the realm")} art="mail" scene="courier" onClose={onClose} wide>
     <div className="mb-3 flex justify-end"><Button variant="outline" size="icon" aria-label={t("Refresh mailbox")} disabled={request.busy} onClick={() => void request.run(load)}><RefreshCw /></Button></div>
     <RequestStatus busy={request.busy && mail === null} error={request.error} />
     <div className="grid gap-5 md:grid-cols-[1fr_1.4fr]">
@@ -97,7 +97,7 @@ export function LuckyShots({ onClose }: { onClose: () => void }) {
   const [last, setLast] = useState<Astral | null>(null);
   const count = object(object(hero)['srv'])['luckyShots'];
   const shots = typeof count === "number" ? count : null;
-  return <Panel title={t("Lucky Shots")} subtitle={t("Spin for astrals and gems")} art="lucky" onClose={onClose}>
+  return <Panel title={t("Lucky Shots")} subtitle={t("Spin for astrals and gems")} art="lucky" scene="tower" onClose={onClose}>
     <div className="border-b border-border pb-5 text-center">
       <Sparkles className="mx-auto mb-3 h-12 w-12 text-gold" />
       <p className="font-display text-3xl">{shots === null ? t("Shots unavailable") : `${shots} shots remaining`}</p>
@@ -126,7 +126,7 @@ export function ActivityBoard({ onClose }: { onClose: () => void }) {
   const list = board && tab !== "login" ? board[tab] : [];
   const ready = (o: Objective) => !o.claimed && o.progress >= o.target && (!o.stage || o.stage === 1 || !!board?.weekly.find(p => p.kind === o.kind && p.stage === (o.stage ?? 1) - 1)?.claimed);
   const shown = list.filter(o => !onlyReady || ready(o)).slice().sort((a,b) => Number(a.claimed)-Number(b.claimed) || Number(ready(b))-Number(ready(a)));
-  return <Panel title={t("Daily & Weekly Activities")} subtitle={t("Fresh tasks every reset")} art="gift" onClose={onClose} wide>
+  return <Panel title={t("Daily & Weekly Activities")} subtitle={t("Fresh tasks every reset")} art="gift" scene="courier" onClose={onClose} wide>
     <p className="my-3 text-sm text-muted-foreground">{t("Extra gold and ordinary materials on every claim. Active VIP adds 10% bonus gold per tier. Each claim has a 20% rose chance.")}</p>
     <img src={activityArt} alt="" width={1536} height={1024} loading="lazy" className="mb-4 h-36 w-full rounded-md object-cover" />
     <div className="flex flex-wrap items-center justify-between gap-3">

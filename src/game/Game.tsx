@@ -1,4 +1,5 @@
 import { Announcements } from "./Announcements";
+import { uiSound } from "./ui-sound";
 import { MinigamesPanel } from "./Minigames";
 import { ArenaEventPanel } from "./ArenaEvent";
 import { InvitePopup } from "./PartyInvite";
@@ -505,7 +506,7 @@ export function Game() {
   };
 
   return (
-    <div className="game-cursor fixed inset-0 overflow-hidden bg-background">
+    <div className="game-cursor fixed inset-0 overflow-hidden bg-background" onClickCapture={(e) => { if ((e.target as HTMLElement).closest("button, [role=tab]")) uiSound("tick"); }}>
       <audio key={sound.track} ref={audio} src={soundtrackUrl(sound.track)} loop preload="auto" />
       {!authReady || !userId ? (
         <div className="flex h-full items-center justify-center gap-2 font-display text-lg">

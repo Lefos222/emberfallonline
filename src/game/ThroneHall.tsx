@@ -43,7 +43,7 @@ export function ThroneHall({ onClose }: { onClose: () => void }) {
   });
 
   return (
-    <Panel title={tr("Throne Hall")} subtitle={tr("Skill tree, passives, hero training and achievements")} art="crown" onClose={onClose} wide>
+    <Panel title={tr("Throne Hall")} subtitle={tr("Skill tree, passives, hero training and achievements")} art="crown" scene="throne" onClose={onClose} wide>
       <GameTabs label={tr("Throne Hall")} value={tab} onChange={setTab} tabs={[
         { id: "skills", name: "Skill Tree" },
         { id: "passives", name: "Passives" },

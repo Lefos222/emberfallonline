@@ -43,7 +43,7 @@ export function ScrollGoods() {
 export function ScrollShop({ onClose }: { onClose: () => void }) {
   const { hero } = useGame();
   if (!hero) return null;
-  return <Panel title={t("Battle Scrolls")} subtitle={t("One-fight boosts and effects")} art="scroll" onClose={onClose}>
+  return <Panel title={t("Battle Scrolls")} subtitle={t("One-fight boosts and effects")} art="scroll" scene="library" onClose={onClose}>
     <div className="mb-4"><Gold n={hero.gold} /></div>
     <ScrollGoods />
   </Panel>;

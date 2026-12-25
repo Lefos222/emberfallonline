@@ -60,7 +60,7 @@ export function Arena({ onClose, start }: { onClose: () => void; start: StartBat
   if (!hero) return null;
   if (!userId) {
     return (
-      <Panel title={t("Blood Arena")} subtitle={t("Challenge any hero on the ladder")} art="goblet" onClose={onClose}>
+      <Panel title={t("Blood Arena")} subtitle={t("Challenge any hero on the ladder")} art="goblet" scene="arena" onClose={onClose}>
         <div className="py-10 text-center">
           <Lock className="mx-auto mb-3 h-12 w-12 text-gold" />
           <p className="mb-4 text-muted-foreground">{t("Sign in to fight real players")}</p>
@@ -96,7 +96,7 @@ export function Arena({ onClose, start }: { onClose: () => void; start: StartBat
   const refillIn = waitLabel(arenaResetAt(hero) - Date.now());
 
   return (
-    <Panel title={t("Blood Arena")} subtitle={t("Ladder, duels and ratings")} art="goblet" onClose={onClose} wide>
+    <Panel title={t("Blood Arena")} subtitle={t("Ladder, duels and ratings")} art="goblet" scene="arena" onClose={onClose} wide>
       <div className="mb-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-display text-lg">
         <span className="flex items-center gap-2"><Trophy className="h-6 w-6 text-r4" />  {t("Rating")} <span className="text-3xl text-gold">{me?.arena_rating ?? 1000}</span></span>
         {myRank > 0 && <span className="text-sm text-muted-foreground">{t("Rank #")}{myRank}  {t("of")} {ladder.length}</span>}

@@ -940,7 +940,8 @@ html { font-size: clamp(16px, min(1.48vh, 0.9vw), 30px); }
 .gate-tab-on img { filter: drop-shadow(0 0 6px var(--gold)); }
 @media (max-width: 640px) { .gate-tab small { display: none; } .gate-tab img { width: 2rem; height: 2rem; } .gate-tab b { font-size: .72rem; } }
 /* Four gates share the strip: let it wrap onto a second row instead of running off a narrow screen. */
-.gate-switcher { flex-wrap: wrap; justify-content: center; max-width: calc(100vw - 1rem); }
+.gate-switcher { flex-wrap: wrap; justify-content: center; max-width: calc(100vw - 1rem); left: 0; right: 0; width: max-content; margin-inline: auto; transform: none; border-radius: 6px; }
+.gate-tab { border-radius: 4px; }
 
 /* ---- Guild events ---- */
 .guild-events-tabs { display: flex; flex-wrap: wrap; gap: .4rem; padding: .3rem; border-radius: .9rem; background: var(--card); border: 1px solid color-mix(in oklab, var(--gold) 30%, transparent); }
@@ -1144,3 +1145,185 @@ html { font-size: clamp(16px, min(1.48vh, 0.9vw), 30px); }
 .bag-cell-picked { outline: 2px solid var(--color-gold); outline-offset: 1px; box-shadow: 0 0 14px oklch(0.8 0.14 82 / 0.6); }
 .bag-sell-bar { margin-top: 0.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; padding: 0.6rem 0.75rem; border-radius: var(--radius-lg);
   border: 1px solid var(--color-gold); background: linear-gradient(165deg, oklch(0.32 0.06 55 / 0.92), oklch(0.17 0.035 32 / 0.96)); box-shadow: 0 0 18px oklch(0.8 0.14 82 / 0.2); }
+
+/* ============================================================================================
+   EmberFall identity kit: one forged frame, one divider, one set of plates and buttons for every
+   window, so the whole game reads as the same world. Art lives in src/assets/identity.
+   ============================================================================================ */
+.panel-veil {
+  background:
+    radial-gradient(120% 90% at 50% 40%, color-mix(in oklab, var(--blood) 10%, transparent), transparent 60%),
+    color-mix(in oklab, var(--background) 88%, transparent);
+}
+.game-panel {
+  border: 1px solid color-mix(in oklab, var(--gold) 55%, var(--background));
+  border-radius: 6px;
+  background-color: var(--card);
+  background-image:
+    radial-gradient(110% 60% at 50% 0%, color-mix(in oklab, var(--blood) 16%, transparent), transparent 62%),
+    url("./assets/identity/panel-texture.webp"),
+    linear-gradient(180deg, color-mix(in oklab, var(--card) 92%, var(--gold)), var(--background));
+  background-size: auto, 256px 256px, auto;
+  background-blend-mode: normal, soft-light, normal;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--background) 80%, transparent),
+    inset 0 0 0 3px color-mix(in oklab, var(--gold) 16%, transparent),
+    inset 0 0 44px color-mix(in oklab, var(--background) 65%, transparent),
+    0 22px 60px color-mix(in oklab, var(--background) 85%, transparent),
+    0 0 34px color-mix(in oklab, var(--blood) 14%, transparent);
+}
+.game-window { border-width: 2px; }
+
+/* Forged corner ornaments: one painting, mirrored into all four corners of a window. */
+.frame-corner {
+  position: absolute;
+  z-index: 3;
+  width: 4.75rem;
+  height: 4.75rem;
+  pointer-events: none;
+  background: url("./assets/identity/frame-corner.webp") top left / contain no-repeat;
+  filter: drop-shadow(0 2px 4px color-mix(in oklab, var(--background) 80%, transparent));
+}
+.frame-tl { top: -0.8rem; left: -0.8rem; }
+.frame-tr { top: -0.8rem; right: -0.8rem; transform: scaleX(-1); }
+.frame-bl { bottom: -0.8rem; left: -0.8rem; transform: scaleY(-1); }
+.frame-br { bottom: -0.8rem; right: -0.8rem; transform: scale(-1, -1); }
+@media (max-width: 639px) {
+  .frame-corner { width: 3rem; height: 3rem; }
+  .frame-tl, .frame-tr { top: -0.45rem; }
+  .frame-bl, .frame-br { bottom: -0.45rem; }
+  .frame-tl, .frame-bl { left: -0.45rem; }
+  .frame-tr, .frame-br { right: -0.45rem; }
+}
+
+/* A window's title bar: the room it belongs to is painted behind its name. */
+.panel-head {
+  flex: none;
+  border-bottom: 1px solid color-mix(in oklab, var(--gold) 38%, transparent);
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--gold) 9%, transparent), transparent);
+  isolation: isolate;
+}
+.panel-head::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 2;
+  width: min(22rem, 70%);
+  height: 2.6rem;
+  translate: -50% 52%;
+  pointer-events: none;
+  background: url("./assets/identity/frame-divider.webp") center / contain no-repeat;
+  filter: drop-shadow(0 2px 3px color-mix(in oklab, var(--background) 85%, transparent));
+}
+.panel-head + div { padding-top: 1.35rem; }
+.panel-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 100% 42%;
+  border-radius: 4px 4px 0 0;
+  mask-image: linear-gradient(90deg, transparent 0%, rgb(0 0 0 / 0.35) 28%, black 62%), linear-gradient(180deg, black 55%, transparent 100%);
+  mask-composite: intersect;
+  opacity: 0.92;
+}
+@media (min-width: 768px) {
+  .panel-head-scene { min-height: 6.75rem; }
+}
+.panel-title { filter: drop-shadow(0 2px 3px color-mix(in oklab, var(--background) 90%, transparent)); }
+.panel-subtitle { color: color-mix(in oklab, var(--foreground) 78%, var(--gold)); text-shadow: 0 1px 3px var(--background); }
+.panel-crest {
+  border-radius: 4px;
+  border: 1px solid color-mix(in oklab, var(--gold) 80%, var(--background));
+  background: radial-gradient(circle at 35% 25%, color-mix(in oklab, var(--gold) 34%, var(--background)), var(--background));
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--background) 70%, transparent), inset 0 0 0 3px color-mix(in oklab, var(--gold) 30%, transparent), 0 3px 12px color-mix(in oklab, var(--background) 70%, transparent);
+  rotate: 0deg;
+}
+
+/* Buttons: struck gold, blood lacquer and dark iron, each with a bevel and a pressed state. */
+.btn-gold, .game-cursor [class~="bg-primary"]:is(button) {
+  border-radius: 4px;
+  border: 1px solid color-mix(in oklab, var(--gold) 40%, var(--background));
+  background-image:
+    linear-gradient(180deg, color-mix(in oklab, white 34%, transparent), transparent 42%),
+    linear-gradient(180deg, color-mix(in oklab, var(--gold) 96%, white), color-mix(in oklab, var(--gold) 62%, var(--blood)));
+  color: var(--primary-foreground);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 55%, transparent),
+    inset 0 -2px 0 color-mix(in oklab, var(--background) 35%, transparent),
+    0 3px 0 color-mix(in oklab, var(--gold) 35%, var(--background)),
+    0 6px 14px color-mix(in oklab, var(--background) 70%, transparent);
+  text-shadow: 0 1px 0 color-mix(in oklab, white 35%, transparent);
+  transition: transform 0.1s, filter 0.15s, box-shadow 0.15s;
+}
+.game-cursor [class~="bg-primary"]:is(button) { font-family: var(--font-display); font-weight: 700; }
+.btn-gold:hover:not(:disabled), .game-cursor [class~="bg-primary"]:is(button):hover:not(:disabled) {
+  filter: brightness(1.1);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 55%, transparent),
+    inset 0 -2px 0 color-mix(in oklab, var(--background) 35%, transparent),
+    0 3px 0 color-mix(in oklab, var(--gold) 35%, var(--background)),
+    0 0 18px color-mix(in oklab, var(--gold) 45%, transparent);
+}
+.btn-gold:active:not(:disabled), .game-cursor [class~="bg-primary"]:is(button):active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 2px 6px color-mix(in oklab, var(--background) 55%, transparent); }
+.game-cursor [class~="bg-primary"]:is(button):disabled { filter: grayscale(0.75) brightness(0.62); opacity: 1; }
+.btn-blood {
+  border-radius: 4px;
+  border: 1px solid color-mix(in oklab, var(--blood) 55%, var(--gold));
+  background-image:
+    linear-gradient(180deg, color-mix(in oklab, white 22%, transparent), transparent 45%),
+    linear-gradient(180deg, color-mix(in oklab, var(--blood) 92%, white), color-mix(in oklab, var(--blood) 55%, var(--background)));
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 32%, transparent),
+    0 3px 0 color-mix(in oklab, var(--blood) 40%, var(--background)),
+    0 6px 14px color-mix(in oklab, var(--background) 70%, transparent);
+}
+.btn-ghost, .game-cursor button[class~="border-input"] {
+  border-radius: 4px;
+  border: 1px solid color-mix(in oklab, var(--gold) 34%, var(--background));
+  background: linear-gradient(180deg, color-mix(in oklab, var(--card) 80%, var(--gold)), var(--background));
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--gold) 22%, transparent), 0 2px 6px color-mix(in oklab, var(--background) 60%, transparent);
+  transition: border-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.btn-ghost:hover:not(:disabled), .game-cursor button[class~="border-input"]:hover:not(:disabled) {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--card) 70%, var(--gold)), var(--background));
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--gold) 30%, transparent), 0 0 12px color-mix(in oklab, var(--gold) 28%, transparent);
+}
+
+/* Plates: every stat box, tile and bag slot is the same recessed iron plate. */
+.slot:not([class*="rarity-"]) {
+  border-width: 1px;
+  border-color: color-mix(in oklab, var(--gold) 36%, var(--background));
+}
+.slot {
+  border-radius: 4px;
+  background:
+    radial-gradient(120% 90% at 50% 0%, color-mix(in oklab, var(--gold) 9%, transparent), transparent 60%),
+    linear-gradient(180deg, color-mix(in oklab, var(--card) 96%, white), color-mix(in oklab, var(--background) 92%, black));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--background) 75%, transparent), inset 0 8px 18px color-mix(in oklab, var(--background) 45%, transparent);
+}
+button.slot { transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s; }
+button.slot:hover:not(:disabled) { border-color: color-mix(in oklab, var(--gold) 80%, var(--background)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--background) 75%, transparent), 0 0 12px color-mix(in oklab, var(--gold) 26%, transparent); }
+
+/* Painted attribute icons replace the plain line glyphs. */
+.stat-art { width: 3.5rem; height: 3.5rem; object-fit: contain; filter: drop-shadow(0 4px 8px color-mix(in oklab, var(--background) 80%, transparent)); transition: transform 0.2s ease; }
+.slot:hover > .stat-art { transform: translateY(-2px) scale(1.06); }
+
+/* The EmberFall crest, shown wherever the game introduces itself. */
+.ember-crest { filter: drop-shadow(0 6px 18px color-mix(in oklab, var(--blood) 55%, transparent)); animation: crest-glow 4.5s ease-in-out infinite; }
+@keyframes crest-glow { 50% { filter: drop-shadow(0 6px 26px color-mix(in oklab, var(--blood) 85%, transparent)) brightness(1.08); } }
+
+/* Scrollbars inside windows match the frame. */
+.game-panel ::-webkit-scrollbar { width: 10px; height: 10px; }
+.game-panel ::-webkit-scrollbar-track { background: color-mix(in oklab, var(--background) 85%, transparent); }
+.game-panel ::-webkit-scrollbar-thumb { border: 2px solid var(--background); border-radius: 6px; background: linear-gradient(180deg, color-mix(in oklab, var(--gold) 70%, var(--background)), color-mix(in oklab, var(--gold) 35%, var(--background))); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ember-crest { animation: none; }
+}

@@ -286,7 +286,7 @@ export function AuctionHousePanel({ onClose }: { onClose: () => void }) {
   }, [hero?.catalogue?.hour]);
   if (!hero) return null;
   return (
-    <Panel title={t("Auction House")} subtitle={t("Catalogue · Shop · Farm · Player auctions")} art="auction" onClose={onClose} wide>
+    <Panel title={t("Auction House")} subtitle={t("Catalogue · Shop · Farm · Player auctions")} art="auction" scene="auction" onClose={onClose} wide>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm">
         <span className="font-display text-gold">{t("Auction House")}</span>
         <span className="flex items-center gap-3">

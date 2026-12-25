@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import crest from "@/assets/identity/crest.webp";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -144,7 +145,7 @@ function Home() {
 
       <header className="sticky top-0 z-30 border-b border-gold/30 bg-background/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-          <Link to="/" className="shrink-0 font-display text-xl text-gold">EmberFall Online</Link>
+          <Link to="/" className="flex shrink-0 items-center gap-2 font-display text-xl text-gold"><img src={crest} alt="" aria-hidden width={36} height={36} className="h-9 w-9 object-contain" />EmberFall Online</Link>
           <nav className="flex items-center gap-3 text-sm">
             <a href="#classes" className="hidden text-muted-foreground hover:text-gold md:inline">Classes</a>
             <a href="#world" className="hidden text-muted-foreground hover:text-gold md:inline">World</a>

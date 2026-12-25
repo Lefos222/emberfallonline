@@ -19,7 +19,7 @@ export function EventsHub({ onClose, onOpen }: { onClose: () => void; onOpen: (t
   ];
   const boon = weekendBoonWindow();
   return (
-    <Panel title={tr("Events")} subtitle={tr("Every event in one place")} art="calendar" onClose={onClose}>
+    <Panel title={tr("Events")} subtitle={tr("Every event in one place")} art="calendar" scene="courier" onClose={onClose}>
       <div className="slot mb-2 flex items-center gap-3 p-3">
         <ArtIcon name="calendar" size={40} />
         <span className="flex-1">
@@ -85,7 +85,7 @@ export function EventPopup({ onOpen }: { onOpen: () => void }) {
   }, [shown]);
   if (!shown) return null;
   return (
-    <div role="status" className="game-panel pointer-events-auto absolute left-1/2 top-20 z-40 flex -translate-x-1/2 items-center gap-3 rounded-md px-4 py-3 animate-in fade-in slide-in-from-top-4">
+    <div role="status" className="game-panel pointer-events-auto absolute left-1/2 top-20 z-20 flex -translate-x-1/2 items-center gap-3 rounded-md px-4 py-3 animate-in fade-in slide-in-from-top-4">
       <ArtIcon name="calendar" size={32} />
       <div>
         <div className="font-display text-gold">{tr("{name} is live!", { name: tr(shown.name) })}</div>

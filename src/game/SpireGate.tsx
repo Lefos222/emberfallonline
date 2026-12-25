@@ -466,7 +466,7 @@ export function SpireGate({ onClose, onBattleVisible, header }: { onClose: () =>
 
   return (
     <>
-      <Panel title="Spire Gate" subtitle="Party dungeons, warden hunts and rift paths" art="swords" onClose={close} wide>
+      <Panel title="Spire Gate" subtitle="Party dungeons, warden hunts and rift paths" art="swords" scene="gates" onClose={close} wide>
         {!battle && header}
 
         {/* Three tight counters instead of three tall cards: the whole climb at a glance. */}

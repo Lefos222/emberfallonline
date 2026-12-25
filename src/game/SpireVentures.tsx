@@ -130,7 +130,7 @@ export function SpireVentures({ onClose, start, header }: { onClose: () => void;
   const done = v.room >= RIFT_ROOMS;
 
   return (
-    <Panel title={t("Spire Gate")} subtitle={t("Party dungeons, warden hunts and rift paths")} art="swords" onClose={onClose} wide>
+    <Panel title={t("Spire Gate")} subtitle={t("Party dungeons, warden hunts and rift paths")} art="swords" scene="gates" onClose={onClose} wide>
       {header}
       <GameTabs label={t("Spire ventures")} value={tab} onChange={(next) => { setTab(next); storePick(TAB_KEY, next); }} tabs={[
         { id: "wardens", name: t("Warden Hunts") },

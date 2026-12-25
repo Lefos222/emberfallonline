@@ -9,7 +9,11 @@ import { Button } from '@/components/ui/button';
 import { trainingCost, trainAttribute } from './building-content';
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Heart, Clover, Sparkles, Trophy, Gem, Hammer, Trash2, Skull, Backpack, Layers } from "lucide-react";
+import statStrength from "@/assets/identity/stat-strength.webp";
+import statIntelligence from "@/assets/identity/stat-intelligence.webp";
+import statAgility from "@/assets/identity/stat-agility.webp";
+import statVitality from "@/assets/identity/stat-vitality.webp";
+import { Sparkles, Trophy, Gem, Hammer, Trash2, Skull, Backpack, Layers } from "lucide-react";
 import { Shield, Swords } from "./PaintedIcons";
 import { supabase } from "@/integrations/supabase/client";
 import { recordEnhance } from "./progress";
@@ -109,7 +113,7 @@ export function HeroHall({ onClose, title = "Armory" }: { onClose: () => void; t
   const sell = (it: Item) => update((h) => { h.inventory = h.inventory.filter((i) => i.id !== it.id); h.gold += sellValue(it); });
 
   return (
-    <Panel title={title} subtitle={t("Bag, equipment and sets")} art="bag" onClose={onClose} wide>
+    <Panel title={title} subtitle={t("Bag, equipment and sets")} art="bag" scene="armory" onClose={onClose} wide>
       <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
         <div>
           <div className="relative mx-auto grid max-w-xl grid-cols-[auto_minmax(0,1fr)_auto] items-stretch gap-2">
@@ -395,7 +399,7 @@ export function Campaign({ onClose, start, spire }: { onClose: () => void; start
   };
 
   return (
-    <Panel title={spire ? "Endless Conquest" : "Campaign Gate"} subtitle={spire ? "Every floor higher than the last" : "Endless stages — the world levels up with you"} art="quest" onClose={onClose} wide>
+    <Panel title={spire ? "Endless Conquest" : "Campaign Gate"} subtitle={spire ? "Every floor higher than the last" : "Endless stages — the world levels up with you"} art="quest" scene="gates" onClose={onClose} wide>
       {/* The gate's status strip: one line each for stamina, the frontier and this fight's pay. */}
       <div className="mb-3 flex flex-wrap items-center gap-1.5 text-xs">
         {spire ? (
@@ -634,7 +638,7 @@ export function Forge({ onClose, onCraft }: { onClose: () => void; onCraft?: () 
         ? <Gold n={enhanceCost(sel, hero.level)} />
         : <span className="text-xs text-hp">{t("Enchantment Stones required")}</span>;
   return (
-    <Panel title={t("Blacksmith")} subtitle={t("Enhance, socket and salvage your gear")} art="hammer" onClose={onClose} wide>
+    <Panel title={t("Blacksmith")} subtitle={t("Enhance, socket and salvage your gear")} art="hammer" scene="forge" onClose={onClose} wide>
       {/* The purse, the stones and the door to crafting, in one quiet strip. */}
       <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center">
         <div className="flex flex-1 flex-wrap items-center gap-1.5 text-xs">
@@ -925,10 +929,10 @@ function ForgeSlot({ item, selected, onClick }: { item: Item; selected: boolean;
 
 // ---------------- Temple ----------------
 const ATTRS: { k: Attr; name: string; icon: React.ReactNode; d: string }[] = [
-  { k: "str", name: "Strength", icon: <Swords className="h-8 w-8 text-gold" />, d: "+Phys attack, phys def, crit dmg, pen" },
-  { k: "int", name: "Intelligence", icon: <Sparkles className="h-8 w-8 text-r3" />, d: "+Magic attack, magic def, pen" },
-  { k: "agi", name: "Agility", icon: <Clover className="h-8 w-8 text-r1" />, d: "+Crit, dodge, accuracy, loot" },
-  { k: "vit", name: "Vitality", icon: <Heart className="h-8 w-8 text-hp" />, d: "+Most health, both defenses" },
+  { k: "str", name: "Strength", icon: <img src={statStrength} alt="" width={160} height={160} className="stat-art" />, d: "+Phys attack, phys def, crit dmg, pen" },
+  { k: "int", name: "Intelligence", icon: <img src={statIntelligence} alt="" width={160} height={160} className="stat-art" />, d: "+Magic attack, magic def, pen" },
+  { k: "agi", name: "Agility", icon: <img src={statAgility} alt="" width={160} height={160} className="stat-art" />, d: "+Crit, dodge, accuracy, loot" },
+  { k: "vit", name: "Vitality", icon: <img src={statVitality} alt="" width={160} height={160} className="stat-art" />, d: "+Most health, both defenses" },
 ];
 export function Temple({ onClose }: { onClose: () => void }) {
   const { hero } = useGame();
@@ -937,7 +941,7 @@ export function Temple({ onClose }: { onClose: () => void }) {
   if (!hero) return null;
   const s = heroStats(hero);
   return (
-    <Panel title={t("Barracks — Attribute Training")} subtitle={t("Turn gold into permanent stats")} art="profile" onClose={onClose} wide>
+    <Panel title={t("Barracks — Attribute Training")} subtitle={t("Turn gold into permanent stats")} art="profile" scene="barracks" onClose={onClose} wide>
       <GameTabs label={t("Barracks sections")} value={tab} onChange={setTab} tabs={[
         { id: "attributes", name: "Attributes" },
         { id: "drills", name: "Drills" },

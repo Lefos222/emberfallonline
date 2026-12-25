@@ -10,6 +10,8 @@ import { GemIcon } from "./MatIcon";
 import { gemName, gemStatText, parseGem, socketCount, sockets } from "./crafting";
 import { itemStats, itemScore, refineRank, RARITIES, type Item } from "./data";
 import { itemName, useT , tr} from "./i18n";
+import { ROOMS, type RoomName } from "./rooms";
+import { uiSound } from "./ui-sound";
 
 /** The windows currently on screen, innermost last: Escape only closes the top one. */
 const panelStack: symbol[] = [];
@@ -40,29 +42,42 @@ export function useEscapeClose(onClose: () => void, active = true) {
   }, [active]);
 }
 
-/** Every window wears the same painted crest in its header, so the castle's screens read as one game. */
-export function Panel({ title, subtitle, art, onClose, children, wide }: {
-  title: string; subtitle?: string; art?: ArtIconName; onClose: () => void; children: ReactNode; wide?: boolean;
+/**
+ * Every window wears the same EmberFall frame: forged corner ornaments, a jewelled divider under
+ * the title and, for a place in the castle, the painting of that room behind its name.
+ */
+export function Panel({ title, subtitle, art, scene, onClose, children, wide }: {
+  title: string; subtitle?: string; art?: ArtIconName; scene?: RoomName; onClose: () => void; children: ReactNode; wide?: boolean;
 }) {
   // Panel headings are translated in one place, so every screen keeps its frame in the
   // player's language even while its body copy is still English (see i18n.ts).
   const t = useT();
   // Escape closes a window the way its ✕ does.
   useEscapeClose(onClose);
+  // A window opening and closing is heard as well as seen.
+  useEffect(() => {
+    uiSound("open");
+    return () => uiSound("close");
+  }, []);
   return (
-    <div className="fixed inset-0 z-30 flex items-center justify-center bg-background/85 p-3" onClick={onClose}>
+    <div className="panel-veil fixed inset-0 z-30 flex items-center justify-center p-3" onClick={onClose}>
       <div
-        className={`game-panel anim-pop relative flex max-h-[calc(100dvh-1.5rem)] w-full flex-col sm:max-h-[92dvh] ${wide ? "max-w-6xl" : "max-w-3xl"}`}
+        className={`game-panel game-window anim-pop relative flex max-h-[calc(100dvh-1.5rem)] w-full flex-col sm:max-h-[92dvh] ${wide ? "max-w-6xl" : "max-w-3xl"}`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-2 border-b border-border px-3 py-2 sm:gap-3 sm:px-4 sm:py-3 md:px-6">
-          {art && <span className="panel-crest shrink-0"><ArtIcon name={art} size={26} /></span>}
+        <i aria-hidden className="frame-corner frame-tl" />
+        <i aria-hidden className="frame-corner frame-tr" />
+        <i aria-hidden className="frame-corner frame-bl" />
+        <i aria-hidden className="frame-corner frame-br" />
+        <div className={`panel-head relative flex items-center gap-2 px-3 py-2 sm:gap-3 sm:px-4 sm:py-3 md:px-6 ${scene ? "panel-head-scene" : ""}`}>
+          {scene && <img src={ROOMS[scene]} alt="" aria-hidden width={1280} height={549} className="panel-scene" />}
+          {art && <span className="panel-crest relative shrink-0"><ArtIcon name={art} size={26} /></span>}
           {/* Long chapter and building names wrap on a phone instead of being cut off. */}
-          <div className="min-w-0 flex-1">
+          <div className="relative min-w-0 flex-1">
             <h2 className="panel-title line-clamp-2 text-lg font-bold sm:text-xl md:text-3xl">{t(title)}</h2>
-            {subtitle && <p className="line-clamp-2 text-[11px] text-muted-foreground sm:truncate sm:text-xs md:text-sm">{t(subtitle)}</p>}
+            {subtitle && <p className="panel-subtitle line-clamp-2 text-[11px] sm:truncate sm:text-xs md:text-sm">{t(subtitle)}</p>}
           </div>
-          <button onClick={onClose} className="btn-blood flex h-9 w-9 shrink-0 items-center justify-center" aria-label={t("Close")}>
+          <button onClick={onClose} className="btn-blood relative flex h-9 w-9 shrink-0 items-center justify-center" aria-label={t("Close")}>
             <X className="h-5 w-5" />
           </button>
         </div>

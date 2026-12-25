@@ -10,7 +10,7 @@ export function Announcements({ onClose }: { onClose: () => void }) {
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
   const rows = history.filter(r => (filter === "all" || r.kind === filter) && r.title.toLowerCase().includes(query.toLowerCase()));
-  return <Panel title={tr("Announcements")} subtitle={tr("Updates, hotfixes and merges")} art="notes" wide onClose={onClose}>
+  return <Panel title={tr("Announcements")} subtitle={tr("Updates, hotfixes and merges")} art="notes" scene="library" wide onClose={onClose}>
     <GameTabs label={tr("Announcements")} value={filter} onChange={setFilter} tabs={[
       { id: "all", name: tr("All") }, { id: "update", name: tr("Updates") }, { id: "hotfix", name: tr("Hotfixes") },
     ]} />

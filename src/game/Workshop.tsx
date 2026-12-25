@@ -120,7 +120,7 @@ export function GemWorkshop({ onClose }: { onClose: () => void }) {
 
   const act = (fn: Parameters<typeof update>[0]) => update(fn);
   return (
-    <Panel
+    <Panel scene="gems"
       title={tr("Gem Workshop")}
       subtitle={tr("Cut, socket and fuse gems")}
       art="gem"
@@ -453,7 +453,7 @@ export function MagicTower({ onClose }: { onClose: () => void }) {
   );
 
   return (
-    <Panel
+    <Panel scene="tower"
       title={tr("Magic Tower")}
       subtitle={tr("The Astral Vault · every stone unique, every level endless")}
       art="astral"
@@ -904,7 +904,7 @@ export function Crafting({ onClose }: { onClose: () => void }) {
     setTimeout(() => setBusy(false), 400);
   };
   return (
-    <Panel
+    <Panel scene="forge"
       title={tr("Forge · Crafting")}
       subtitle={tr("Shape materials into armor")}
       art="anvil"

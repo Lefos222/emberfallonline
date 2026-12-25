@@ -51,7 +51,7 @@ export function FishingPanel({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Panel title={tr("Fishing Pier")} subtitle={tr("A quiet pastime — no battles, just the lake")} art="quest" onClose={onClose}>
+    <Panel title={tr("Fishing Pier")} subtitle={tr("A quiet pastime — no battles, just the lake")} art="quest" scene="tavern" onClose={onClose}>
       <div className="relative overflow-hidden rounded">
         <img src={lake} alt={tr("A lantern-lit pier over a dusk lake")} width={1088} height={608} className="block h-48 w-full object-cover" />
         <img src={rod} alt="" width={816} height={816} className={`absolute bottom-1 right-2 h-28 w-28 object-contain ${phase === "wait" ? "animate-pulse" : ""}`} />

@@ -37,7 +37,7 @@ export function Challenges({ onClose, start, onExpeditions, onRelics }: { onClos
 
   if (hero.level < ENDGAME_LEVEL) {
     return (
-      <Panel title={t("Dungeon Gate")} subtitle={t("Boss challenges, elite hunts, expeditions and relics")} art="star" onClose={onClose} wide>
+      <Panel title={t("Dungeon Gate")} subtitle={t("Boss challenges, elite hunts, expeditions and relics")} art="star" scene="gates" onClose={onClose} wide>
         <div className="grid gap-3 md:grid-cols-2">
           <div className="slot flex flex-col p-4 text-sm">
             <div className="flex items-center gap-2 font-display text-gold"><Swords className="h-4 w-4" />{t("Material expeditions")}</div>
@@ -137,7 +137,7 @@ export function Challenges({ onClose, start, onExpeditions, onRelics }: { onClos
   const defeated = BOSS_ORDER.filter((id) => cleared(hero, id) > 0).length;
 
   return (
-    <Panel title={t("Dungeon Gate")} subtitle={t("Boss challenges, elite hunts, expeditions and relics")} art="star" onClose={onClose} wide>
+    <Panel title={t("Dungeon Gate")} subtitle={t("Boss challenges, elite hunts, expeditions and relics")} art="star" scene="gates" onClose={onClose} wide>
       {/* The gate's status strip: one line each for stamina, the bosses down and this week's twist. */}
       <div className="mb-3 flex flex-wrap items-center gap-1.5 text-xs">
         <StaminaMeter hero={hero} cost={DUNGEON_STAMINA} unit="run" compact />

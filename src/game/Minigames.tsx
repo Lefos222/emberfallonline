@@ -29,7 +29,7 @@ export function MinigamesPanel({ onClose }: { onClose: () => void }) {
   if (!hero) return null;
   if (game === "fishing") return <FishingPanel onClose={() => setGame(null)} />;
   return (
-    <Panel title={tr("Minigame Hall")} subtitle={tr("Pastimes that pay a little gold every day")} art="quest" onClose={onClose}>
+    <Panel title={tr("Minigame Hall")} subtitle={tr("Pastimes that pay a little gold every day")} art="quest" scene="tavern" onClose={onClose}>
       {game ? (
         <div>
           <button className="btn-ghost mb-2 px-2 py-1 text-xs" onClick={() => setGame(null)}>← {tr("All minigames")}</button>

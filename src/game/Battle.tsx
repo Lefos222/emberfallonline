@@ -1,4 +1,5 @@
 import { CombatOrb } from "./CombatOrb";
+import { uiSound } from "./ui-sound";
 import { tName , tr} from "./i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -122,6 +123,7 @@ export function Battle({ left, right, auto = false, onEnd, title, gate = false, 
     const kind = projectileFor(move, effectFor(sk) ?? undefined);
     fx.current?.charge({ actor: actorId, cls: a?.cls, skill: sk, element: effectFor(sk) ?? undefined });
     if (kind && a) setProj({ kind, dir: a.side === "hero" ? "ltr" : "rtl", key: ++fid.current, cls: classOf(a.cls, move), foe: a.side === "foe" });
+    if (kind && a) uiSound("cast");
     if (kind && a) fx.current?.travel({
       actor: a.id,
       targets: events.filter((ev) => !!ev.tgt).map((ev) => ev.tgt as string),
@@ -149,6 +151,9 @@ export function Battle({ left, right, auto = false, onEnd, title, gate = false, 
           kind: e.kind,
           element: e.kind === "heal" ? "heal" : e.kind === "block" || e.kind === "absorb" ? "shield" : effectFor(named) ?? (a?.cls === "archer" ? "arrow" : a?.cls === "mage" ? "arcane" : "slash"),
         });
+        if (e.kind === "crit") uiSound("crit");
+        else if (e.kind === "heal") uiSound("heal");
+        else if (e.kind === "dmg" || e.kind === "block" || e.kind === "absorb") uiSound("hit");
         setFloats((f) => [...f, { id, tgt: target, text: e.text, kind: e.kind }]);
         setTimeout(() => setFloats((f) => f.filter((x) => x.id !== id)), 1100);
         if (e.kind === "block") setAnim((m) => ({ ...m, [target]: "anim-block#" + id }));

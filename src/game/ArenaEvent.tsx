@@ -92,7 +92,7 @@ export function ArenaEventPanel({ onClose }: { onClose: () => void }) {
   );
 
   return (
-    <Panel title={tr("Arena Clash")} subtitle={tr("Party battles every six hours — parties of 1 to 4")} art="swords" onClose={onClose} wide>
+    <Panel title={tr("Arena Clash")} subtitle={tr("Party battles every six hours — parties of 1 to 4")} art="swords" scene="arena" onClose={onClose} wide>
       <div className="flex items-center gap-3">
         <img src={art} alt="" width={256} height={256} className="h-20 w-20 object-contain" />
         <div className="text-sm">

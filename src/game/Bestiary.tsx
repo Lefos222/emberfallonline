@@ -11,7 +11,7 @@ export function Bestiary({ h, onClose }: { h: Hero; onClose: () => void }) {
   const [kind, setKind] = useState('all');
   const [state, setState] = useState('all');
   const entries = collectedRoster(h).filter(e => (kind === 'all' || e.kind === kind) && (state === 'all' || rosterProgress(h, e.id).state === state));
-  return <Panel title={t("Bestiary & Boss Roster")} subtitle={t("Roster")} art="spellbook" onClose={onClose} wide>
+  return <Panel title={t("Bestiary & Boss Roster")} subtitle={t("Roster")} art="spellbook" scene="library" onClose={onClose} wide>
     <div className="mb-5 flex flex-wrap gap-4">
       <label>{t("Roster")} <select className="rounded border border-border bg-background p-2" value={kind} onChange={e => setKind(e.target.value)}>
         <option value="all">{t("All creatures")}</option><option value="enemy">{t("Enemies")}</option><option value="boss">{t("Bosses")}</option>

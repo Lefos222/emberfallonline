@@ -67,7 +67,7 @@ export function GoldMinePanel({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Panel
+    <Panel scene="mine"
       title={tr("Gold Mine")}
       subtitle={tr("Gold while you are away — collect the cart whenever you like")}
       art="anvil"

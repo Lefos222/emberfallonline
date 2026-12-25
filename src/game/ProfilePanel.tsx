@@ -61,7 +61,7 @@ export function ProfilePanel({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Panel title={tr("Hero Profile")} subtitle={tr("Your hero, titles, achievements and look")} art="profile" onClose={onClose} wide>
+    <Panel title={tr("Hero Profile")} subtitle={tr("Your hero, titles, achievements and look")} art="profile" scene="throne" onClose={onClose} wide>
       <GameTabs
         label={tr("Profile")}
         value={tab}

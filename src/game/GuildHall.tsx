@@ -210,7 +210,7 @@ export function GuildHall({ onClose, start }: { onClose: () => void; start: Star
       </div>
     </div>;
   };
-  return <Panel title={t("Guild Hall")} subtitle={t("Your guild, tower and treasury")} art="guild" onClose={onClose} wide>
+  return <Panel title={t("Guild Hall")} subtitle={t("Your guild, tower and treasury")} art="guild" scene="guild" onClose={onClose} wide>
     <div className="flex justify-end"><Button variant="outline" size="icon" aria-label={t("Refresh guild")} disabled={request.busy} onClick={() => void request.run(load)}><RefreshCw /></Button></div>
     <RequestStatus busy={request.busy && !loaded} error={request.error} />
     {!loaded && <p role="status" className="py-8 text-center text-muted-foreground">{t("Opening the guild gates…")}</p>}

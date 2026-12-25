@@ -25,7 +25,7 @@ export function MountsPanel({ onClose }: { onClose: () => void }) {
   const [note, setNote] = useState<Note>(null);
   if (!hero) return null;
   return (
-    <Panel title={tr("Stables")} subtitle={tr("Mounts shorten every blitz")} art="crown" onClose={onClose} wide>
+    <Panel title={tr("Stables")} subtitle={tr("Mounts shorten every blitz")} art="crown" scene="stables" onClose={onClose} wide>
       <NoteLine n={note} />
       <p className="mb-1 text-sm text-muted-foreground">{tr("Riding now")}: <span className="text-gold">{mountBlitzPct(hero) ? `−${mountBlitzPct(hero)}% ${tr("blitz time")}` : tr("no mount")}</span></p>
       <p className="mb-3 text-xs text-muted-foreground">{tr("Every mount is hired for seven days — renew it with gold when the lease ends.")}</p>
@@ -71,7 +71,7 @@ export function RunesPanel({ onClose }: { onClose: () => void }) {
   if (!hero) return null;
   const crystals: Mat[] = ["frostCrystal", "voidCrystal", "sunCrystal"];
   return (
-    <Panel title={tr("Rune Altar")} subtitle={tr("Carve runes with crystals for permanent power")} art="gem" onClose={onClose} wide>
+    <Panel title={tr("Rune Altar")} subtitle={tr("Carve runes with crystals for permanent power")} art="gem" scene="altar" onClose={onClose} wide>
       <NoteLine n={note} />
       <div className="mb-3 flex flex-wrap gap-3 text-sm">
         {crystals.map((c) => <span key={c} className="slot flex items-center gap-1 px-2 py-1"><MatIcon mat={c} size={22} />{MATS[c].name} {fmt(matCount(hero, c))}</span>)}
@@ -169,7 +169,7 @@ export function WheelPanel({ onClose }: { onClose: () => void }) {
     } catch (e) { setNote({ ok: false, t: e instanceof Error ? e.message : String(e) }); setBusy(false); }
   };
   return (
-    <Panel title={tr("Wheel of Fortune")} subtitle={`${WHEEL_PRICE} ${tr("Diamonds")} ${tr("per spin")}`} art="diamond" onClose={onClose}>
+    <Panel title={tr("Wheel of Fortune")} subtitle={`${WHEEL_PRICE} ${tr("Diamonds")} ${tr("per spin")}`} art="diamond" scene="tavern" onClose={onClose}>
       <NoteLine n={note} />
       <div className="relative mx-auto aspect-square w-full max-w-[22rem]">
         <img ref={wheelRef} src={wheelImg} alt={tr("Wheel of Fortune")} className="h-full w-full object-contain drop-shadow-[0_0_24px_hsl(var(--gold)/0.35)]" style={{ transform: `rotate(${angle.current}deg)` }} />

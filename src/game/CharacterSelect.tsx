@@ -1,3 +1,4 @@
+import crest from "@/assets/identity/crest.webp";
 import { useState } from "react";
 import { Loader2, Plus, Trash2, Play, ArrowLeft } from "lucide-react";
 import { LogOut, RefreshCw } from "./PaintedIcons";
@@ -57,7 +58,7 @@ export function CharacterSelect() {
             <button className="flex items-center gap-1 hover:text-gold" onClick={() => supabase.auth.signOut()}><LogOut className="h-4 w-4" />{t("Sign out")}</button>
           </div>
         </div>
-        <div className="mb-6 text-center"><p className="mb-2 font-display text-sm text-gold">{t("EMBER FALL")}</p><h1 className="hero-selection-title font-display text-3xl font-black text-foreground md:text-5xl">{t("Select Your Hero")}</h1></div>
+        <div className="mb-6 text-center"><img src={crest} alt="" width={512} height={516} className="ember-crest mx-auto mb-2 h-20 w-20 object-contain md:h-28 md:w-28" /><p className="mb-2 font-display text-sm tracking-[0.4em] text-gold">{t("EMBER FALL")}</p><h1 className="hero-selection-title font-display text-3xl font-black text-foreground md:text-5xl">{t("Select Your Hero")}</h1></div>
 
         {chars === null && <div className="flex items-center gap-2 py-20 font-display text-lg"><Loader2 className="h-5 w-5 animate-spin" />{t("Loading your characters…")}</div>}
         {charsError && (

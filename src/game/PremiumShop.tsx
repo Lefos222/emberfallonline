@@ -130,7 +130,7 @@ export function PremiumShop({ onClose }: { onClose: () => void }) {
   const openCard=async(kind:"diamonds"|"vip",id:string)=>{if(!cardOpen){setNotice({ok:false,text:tr(CARD_PAYMENTS_PAUSED_MESSAGE)});return;}setBusy(`card:${id}`);setNotice(null);try {setCheckout(await (kind==="diamonds"?buyDiamondPack(id):buyVipWithCard(Number(id))));} catch(error){setNotice({ok:false,text:error instanceof Error?error.message:"Payment unavailable"});} finally {setBusy(null);}};
 
   return (
-    <Panel
+    <Panel scene="courier"
       title={tr("Premium Shop")}
       subtitle={tr("Diamonds, monthly VIP, gold, stones, materials and chests")}
       art="diamond"

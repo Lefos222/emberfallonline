@@ -142,7 +142,7 @@ export function AuctionBoard() {
 /** Stand-alone window around the player auctions (also reachable from the HUD). */
 export function AuctionHouse({ onClose }: { onClose: () => void }) {
   return (
-    <Panel title={t("Auction House")} subtitle={t("Player auctions — trade gear for gold")} art="auction" onClose={onClose} wide>
+    <Panel title={t("Auction House")} subtitle={t("Player auctions — trade gear for gold")} art="auction" scene="auction" onClose={onClose} wide>
       <AuctionBoard />
     </Panel>
   );

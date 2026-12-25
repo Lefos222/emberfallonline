@@ -71,7 +71,7 @@ export function RelicTrials({ onClose, start }: { onClose: () => void; start: St
   const equipAll = () => update((h) => { equipBestRelics(h); });
 
   return (
-    <Panel title={t("Relic Trials")} subtitle={`${set.name} · every win recovers a piece`} art="star" onClose={onClose} wide>
+    <Panel title={t("Relic Trials")} subtitle={`${set.name} · every win recovers a piece`} art="star" scene="gates" onClose={onClose} wide>
       <div className="relative mb-4 overflow-hidden rounded-lg border border-border">
         <img src={trialArt} alt="" width={1536} height={1024} loading="lazy" className="h-48 w-full object-cover md:h-56" />
         <div className="absolute inset-0 bg-gradient-to-r from-background via-background/70 to-transparent" aria-hidden="true" />

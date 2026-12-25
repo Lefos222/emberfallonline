@@ -35,7 +35,7 @@ export function GameGuide({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Panel title="Game Guide" subtitle="Everything a new hero needs, step by step" art="spellbook" onClose={onClose} wide>
+    <Panel title="Game Guide" subtitle="Everything a new hero needs, step by step" art="spellbook" scene="library" onClose={onClose} wide>
       {/* Chapter tabs, with the crafting guide appended as a final tab */}
       <div role="tablist" aria-label={tr("Guide chapters")} className="mb-3 flex flex-wrap gap-1">
         {GUIDE_CHAPTERS.map((c) => (
